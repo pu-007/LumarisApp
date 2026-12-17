@@ -60,11 +60,13 @@ class MainActivity : FlutterActivity() {
 
     override fun onResume() {
         super.onResume()
+        actions?.resume()
         // 固定弹窗会把我们压到后台；回到前台后继续用实例数量判定真实结果。
         PinOutcomeDetector.onHostResumed(this)
     }
 
     override fun onPause() {
+        actions?.pause()
         // 有弹框盖上来时先停掉「超时即失败」的计时，避免用户在弹框里犹豫就被判失败。
         PinOutcomeDetector.onHostPaused(this)
         super.onPause()

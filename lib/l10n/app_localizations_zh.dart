@@ -9,6 +9,10 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get actionPinUnconfirmed =>
+      '未收到桌面添加确认。若没有出现系统弹窗，请在应用权限中允许「创建桌面快捷方式」，并确认当前桌面支持此功能。';
+
+  @override
   String get actionMenu => '应用长按菜单';
 
   @override
@@ -2858,6 +2862,10 @@ class AppLocalizationsZh extends AppLocalizations {
 /// The translations for Chinese, using the Han script (`zh_Hant`).
 class AppLocalizationsZhHant extends AppLocalizationsZh {
   AppLocalizationsZhHant() : super('zh_Hant');
+
+  @override
+  String get actionPinUnconfirmed =>
+      '未收到桌面新增確認。若沒有出現系統提示，請在應用程式權限中允許建立桌面捷徑，並確認桌面支援此功能。';
 
   @override
   String get actionMenu => '應用程式長按選單';

@@ -36,8 +36,9 @@ class ActionExecutor {
     try {
       final router = ref.read(appRouterProvider);
       final external = source == ActionSource.external;
-      if (external && !ref.read(actionSettingsProvider).external)
+      if (external && !ref.read(actionSettingsProvider).external) {
         return ActionResult.denied;
+      }
       if (id.startsWith('tool.') &&
           !ref.read(actionsProvider).containsKey(id)) {
         await ref.read(schoolLinksProvider.future);

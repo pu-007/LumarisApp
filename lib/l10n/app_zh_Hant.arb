@@ -1,4 +1,5 @@
 {
+  "actionPinUnconfirmed": "未收到桌面新增確認。若沒有出現系統提示，請在應用程式權限中允許建立桌面捷徑，並確認桌面支援此功能。",
   "actionMenu": "應用程式長按選單",
   "actionSlots": "控制中心磁貼",
   "actionAllow": "允許外部應用程式呼叫",

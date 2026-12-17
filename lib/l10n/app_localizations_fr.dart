@@ -9,6 +9,10 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get actionPinUnconfirmed =>
+      'Ajout non confirmé. Sans invite, autorisez les raccourcis dans les paramètres et vérifiez la compatibilité du lanceur.';
+
+  @override
   String get actionMenu => 'Raccourcis de l’application';
 
   @override

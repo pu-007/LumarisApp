@@ -9,6 +9,10 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get actionPinUnconfirmed =>
+      'Добавление не подтверждено. Если запроса нет, разрешите создание ярлыков в настройках и проверьте поддержку лаунчера.';
+
+  @override
   String get actionMenu => 'Ярлыки приложения';
 
   @override

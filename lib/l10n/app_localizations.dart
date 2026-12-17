@@ -109,6 +109,12 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
+  /// 桌面快捷方式未收到系统确认时的权限指引
+  ///
+  /// In zh, this message translates to:
+  /// **'未收到桌面添加确认。若没有出现系统弹窗，请在应用权限中允许「创建桌面快捷方式」，并确认当前桌面支持此功能。'**
+  String get actionPinUnconfirmed;
+
   /// 应用长按菜单
   ///
   /// In zh, this message translates to:

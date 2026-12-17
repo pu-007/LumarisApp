@@ -2,14 +2,23 @@ package com.example.ios_club_app.shortcuts
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.IntentFilter
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import androidx.core.content.ContextCompat
 import com.example.ios_club_app.MainActivity
 import com.example.ios_club_app.R
 import io.flutter.embedding.engine.FlutterEngine
@@ -18,6 +27,18 @@ import org.json.JSONObject
 import java.util.UUID
 
 internal fun Context.actionPrefs() = getSharedPreferences("app-actions", Context.MODE_PRIVATE)
+
+private fun Context.shortcutIcon(): Icon {
+    val image = BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher)
+    if (Build.VERSION.SDK_INT < 26) return Icon.createWithBitmap(image)
+    val side = image.width * 3 / 2
+    val bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
+    Canvas(bitmap).apply {
+        drawColor(image.getPixel(image.width / 2, image.height / 10))
+        drawBitmap(image, (side - image.width) / 2f, (side - image.height) / 2f, null)
+    }
+    return Icon.createWithAdaptiveBitmap(bitmap)
+}
 
 internal fun Context.actionIntent(id: String, source: String): Intent {
     val intent = Intent(Intent.ACTION_VIEW, Uri.parse("lumaris://action/$id"), this, MainActivity::class.java)
@@ -38,6 +59,15 @@ class ActionBridge(private val host: MainActivity, engine: FlutterEngine) {
     private val manager by lazy { requireNotNull(host.getSystemService(ShortcutManager::class.java)) }
     private var ready = false
     private var pending: Map<String, String>? = null
+    private val handler = Handler(Looper.getMainLooper())
+    private var pinResult: MethodChannel.Result? = null
+    private var pinReceiver: BroadcastReceiver? = null
+    private var pinId: String? = null
+    private val checkPin = Runnable {
+        if (pinResult != null && Build.VERSION.SDK_INT >= 26) {
+            finishPin(runCatching { manager.pinnedShortcuts.any { it.id == pinId } }.getOrDefault(false))
+        }
+    }
 
     init {
         if (host.intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) receive(host.intent)
@@ -58,16 +88,15 @@ class ActionBridge(private val host: MainActivity, engine: FlutterEngine) {
                         if (Build.VERSION.SDK_INT >= 25) {
                             val entries = menu.entries.take(manager.maxShortcutCountPerActivity)
                             val current = manager.dynamicShortcuts.sortedBy { it.rank }
-                            if (current.map { it.id to it.shortLabel.toString() } != entries.map { it.key to it.value }) {
-                                manager.setDynamicShortcuts(entries.mapIndexed { index, item ->
+                            if (!prefs.getBoolean("adaptiveIcons", false) || current.map { it.id to it.shortLabel.toString() } != entries.map { it.key to it.value }) {
+                                if (manager.setDynamicShortcuts(entries.mapIndexed { index, item ->
                                     shortcut(item.key, item.value).setRank(index).build()
-                                })
+                                })) prefs.edit().putBoolean("adaptiveIcons", true).apply()
                             }
                         }
                         result.success(true)
                     }
-                    "pin" -> result.success(Build.VERSION.SDK_INT >= 26 && manager.isRequestPinShortcutSupported &&
-                        manager.requestPinShortcut(shortcut(call.argument<String>("id")!!, call.argument<String>("title")!!).build(), null))
+                    "pin" -> pin(call.argument<String>("id")!!, call.argument<String>("title")!!, result)
                     "tile" -> result.success(ActionSlot.request(host, call.argument<String>("id")!!.toInt(), call.argument<String>("title")!!))
                     "background" -> result.success(host.moveTaskToBack(true))
                     else -> result.notImplemented()
@@ -80,8 +109,47 @@ class ActionBridge(private val host: MainActivity, engine: FlutterEngine) {
 
     private fun shortcut(id: String, title: String) = ShortcutInfo.Builder(host, id)
         .setShortLabel(title).setLongLabel(title)
-        .setIcon(Icon.createWithResource(host, R.mipmap.ic_launcher))
+        .setIcon(host.shortcutIcon())
         .setIntent(host.actionIntent(id, "launcher"))
+
+    private fun pin(id: String, title: String, result: MethodChannel.Result) {
+        if (Build.VERSION.SDK_INT < 26 || !manager.isRequestPinShortcutSupported || pinResult != null) {
+            result.success(false)
+            return
+        }
+        val action = "${host.packageName}.PIN.${UUID.randomUUID()}"
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) = finishPin(true)
+        }
+        ContextCompat.registerReceiver(host, receiver, IntentFilter(action), ContextCompat.RECEIVER_NOT_EXPORTED)
+        pinReceiver = receiver
+        pinResult = result
+        pinId = id
+        try {
+            val callback = PendingIntent.getBroadcast(host, 0, Intent(action).setPackage(host.packageName),
+                PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE)
+            if (manager.requestPinShortcut(shortcut(id, title).build(), callback.intentSender)) {
+                handler.postDelayed(checkPin, 4000)
+            } else finishPin(false)
+        } catch (error: RuntimeException) {
+            finishPin(false)
+        }
+    }
+
+    fun pause() = handler.removeCallbacks(checkPin)
+
+    fun resume() {
+        if (pinResult != null) handler.postDelayed(checkPin, 850)
+    }
+
+    private fun finishPin(success: Boolean) {
+        handler.removeCallbacks(checkPin)
+        pinReceiver?.let { host.unregisterReceiver(it) }
+        pinReceiver = null
+        pinResult?.success(success)
+        pinResult = null
+        pinId = null
+    }
 
     fun receive(intent: Intent) {
         if (intent.action != Intent.ACTION_VIEW) return
@@ -94,7 +162,10 @@ class ActionBridge(private val host: MainActivity, engine: FlutterEngine) {
         if (ready) channel.invokeMethod("open", request) else pending = request
     }
 
-    fun close() = channel.setMethodCallHandler(null)
+    fun close() {
+        finishPin(false)
+        channel.setMethodCallHandler(null)
+    }
 }
 
 class ActionPicker : Activity() {
@@ -113,7 +184,7 @@ class ActionPicker : Activity() {
                 val response = if (Build.VERSION.SDK_INT >= 26) {
                     getSystemService(ShortcutManager::class.java)?.createShortcutResultIntent(
                         ShortcutInfo.Builder(this, "external.${ids[index]}").setShortLabel(labels[index])
-                            .setIcon(Icon.createWithResource(this, R.mipmap.ic_launcher)).setIntent(target).build()
+                            .setIcon(shortcutIcon()).setIntent(target).build()
                     ) ?: Intent()
                 } else Intent()
                 response.putExtra(Intent.EXTRA_SHORTCUT_NAME, labels[index])

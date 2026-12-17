@@ -9,6 +9,10 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get actionPinUnconfirmed =>
+      'Verknüpfung nicht bestätigt. Falls keine Abfrage erscheint, erlaube Verknüpfungen in den App-Einstellungen und prüfe den Launcher.';
+
+  @override
   String get actionMenu => 'App-Verknüpfungen';
 
   @override

@@ -1,4 +1,5 @@
 {
+  "actionPinUnconfirmed": "Ajout non confirmé. Sans invite, autorisez les raccourcis dans les paramètres et vérifiez la compatibilité du lanceur.",
   "actionMenu": "Raccourcis de l’application",
   "actionSlots": "Réglages rapides",
   "actionAllow": "Autoriser les applications externes",

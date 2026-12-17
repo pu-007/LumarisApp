@@ -9,6 +9,10 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get actionPinUnconfirmed =>
+      '추가가 확인되지 않았습니다. 안내가 나타나지 않으면 앱 설정에서 바로가기 생성을 허용하고 런처 지원 여부를 확인하세요.';
+
+  @override
   String get actionMenu => '앱 바로가기';
 
   @override

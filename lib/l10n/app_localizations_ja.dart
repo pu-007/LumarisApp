@@ -9,6 +9,10 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get actionPinUnconfirmed =>
+      '追加を確認できません。確認画面が表示されない場合は、アプリの設定でショートカットの作成を許可し、ホームアプリの対応状況をご確認ください。';
+
+  @override
   String get actionMenu => '長押しメニュー';
 
   @override

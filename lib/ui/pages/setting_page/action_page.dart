@@ -5,6 +5,8 @@ import 'package:cupertino_ui/cupertino_ui.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:permission_handler/permission_handler.dart'
+    show openAppSettings;
 
 import '../../../core/extensions/localization_extensions.dart';
 import '../../../core/utils/platform_utils.dart';
@@ -17,7 +19,42 @@ import '../../../state/tile_edit_notifier.dart';
 import '../../components/page_app_bar.dart';
 import '../../components/settings_group.dart';
 
-enum ActionSection { all, menu, slots, external, detail }
+enum ActionSection { all, menu, desktop, slots, external, detail }
+
+Future<void> pinAction(BuildContext context, AppAction action) async {
+  final text = context.l10n;
+  final success = await ActionChannel.request(
+    'pin',
+    action.id,
+    action.title(text),
+  );
+  if (!context.mounted) return;
+  if (success) {
+    McFeedback.showMessage(context, message: text.widgetAddSuccess);
+    return;
+  }
+  await showMcBottomSheet<void>(
+    context: context,
+    builder: (sheet) => Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(text.actionPinUnconfirmed),
+          const SizedBox(height: 16),
+          McListTile(
+            title: Text(text.goToSettings),
+            showChevron: true,
+            onTap: () async {
+              Navigator.pop(sheet);
+              await openAppSettings();
+            },
+          ),
+        ],
+      ),
+    ),
+  );
+}
 
 class ActionPage extends ConsumerWidget {
   const ActionPage({super.key, this.section = ActionSection.all, this.id});
@@ -40,6 +77,7 @@ class ActionPage extends ConsumerWidget {
     final titles = {
       ActionSection.all: text.shortcuts,
       ActionSection.menu: text.actionMenu,
+      ActionSection.desktop: text.addToDesktop,
       ActionSection.external: text.actionAllow,
       ActionSection.slots: text.actionSlots,
       ActionSection.detail: action?.title(text) ?? text.actionUnavailable,
@@ -172,6 +210,7 @@ class ActionPage extends ConsumerWidget {
           SettingsGroup(
             children: [
               entry(ActionSection.menu, CupertinoIcons.square_grid_2x2),
+              entry(ActionSection.desktop, CupertinoIcons.plus_square),
               entry(ActionSection.slots, CupertinoIcons.slider_horizontal_3),
               entry(ActionSection.external, CupertinoIcons.link),
             ],
@@ -187,6 +226,21 @@ class ActionPage extends ConsumerWidget {
           ],
         ),
       ],
+      if (section == ActionSection.desktop)
+        SettingsGroup(
+          children: [
+            for (final item in registry.values)
+              McListTile(
+                leading: Icon(item.icon, size: 20),
+                title: Text(item.title(text)),
+                trailing: Icon(
+                  CupertinoIcons.plus_circle,
+                  color: context.mc.colors.primary,
+                ),
+                onTap: () => pinAction(context, item),
+              ),
+          ],
+        ),
       if (section == ActionSection.menu)
         SettingsGroup(
           children: [
@@ -256,15 +310,7 @@ class ActionPage extends ConsumerWidget {
               McListTile(
                 title: Text(text.addToDesktop),
                 showChevron: true,
-                onTap: () async {
-                  if (!await ActionChannel.request(
-                    'pin',
-                    action.id,
-                    action.title(text),
-                  )) {
-                    feedback(text.actionUnavailable);
-                  }
-                },
+                onTap: () => pinAction(context, action),
               ),
               McListTile(
                 title: Text(text.actionSlots),

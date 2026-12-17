@@ -106,7 +106,8 @@ class _SettingPageState extends ConsumerState<SettingPage> {
                       ),
                     const HomePageSetting(),
                     McListTile(
-                      leading: const Icon(CupertinoIcons.square_grid_2x2),
+                      borderRadius: BorderRadius.zero,
+                      leading: Icon(CupertinoIcons.square_grid_2x2, size: 20, color: context.mc.colors.primary),
                       title: Text(context.l10n.shortcuts),
                       showChevron: true,
                       onTap: () => AppRouter.push(AppRoutes.actions),
