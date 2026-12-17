@@ -51,6 +51,42 @@ class CampusServiceTile extends StatelessWidget {
               )
             : LayoutBuilder(
                 builder: (context, constraints) {
+                  if (constraints.maxHeight < 120) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Row(
+                        children: [
+                          Icon(icon, color: accentColor, size: 20),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    title,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: colors.secondaryLabel,
+                                    ),
+                                  ),
+                                  Text(
+                                    content,
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: contentColor,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
                   return SingleChildScrollView(
                     padding: const EdgeInsets.all(16),
                     child: ConstrainedBox(

@@ -122,7 +122,22 @@ class TileEditNotifier extends Notifier<TileEditState> {
 
   Future<void> toggleVisibility(String tileId) async {
     try {
+      if (!config.configurations.any((tile) => tile.id == tileId)) {
+        state = state.copyWith(
+          config: config.copyWith(
+            configurations: [
+              ...config.configurations,
+              TileConfiguration(
+                id: tileId,
+                order: config.configurations.length,
+                isVisible: false,
+              ),
+            ],
+          ),
+        );
+      }
       state = state.copyWith(config: state.config.toggleVisibility(tileId));
+      if (!state.isEditMode) await _saveConfiguration();
 
       if (PlatformUtils.isIOS || PlatformUtils.isAndroid) {
         await HapticFeedback.selectionClick();

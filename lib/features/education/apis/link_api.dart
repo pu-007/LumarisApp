@@ -6,7 +6,9 @@ import 'package:ios_club_app/core/utils/app_logger.dart';
 import '../services/edu_http_client_manager.dart';
 
 class LinkApi {
-  static Future<List<CategoryModel>> getLinks() async {
+  static Future<List<CategoryModel>> getLinks({
+    bool propagateError = false,
+  }) async {
     try {
       final rawResponse = await EduHttpClientManager.instance.get('/SchoolNav');
       final apiResponse = ApiResponse<List<CategoryModel>>.parsed(
@@ -29,6 +31,7 @@ class LinkApi {
           stackTrace: stackTrace,
         );
       }
+      if (propagateError) rethrow;
       return [];
     }
   }

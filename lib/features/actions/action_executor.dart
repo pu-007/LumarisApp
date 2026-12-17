@@ -8,10 +8,18 @@ import '../../state/school_store.dart';
 import '../../state/user_store.dart';
 import 'action_settings.dart';
 import 'app_action.dart';
+import 'school_actions.dart';
 
 final actionsProvider = Provider<Map<String, AppAction>>((ref) {
   final school = ref.watch(schoolStoreProvider).school;
-  return {for (final action in builtInActions) if (action.supported(school)) action.id: action};
+  final code = school?.code ?? '';
+  final links =
+      ref.watch(schoolLinksProvider).asData?.value ?? cachedSchoolLinks(code);
+  return {
+    for (final action in builtInActions)
+      if (action.supported(school)) action.id: action,
+    for (final action in schoolActions(code, links)) action.id: action,
+  };
 });
 
 enum ActionResult { opened, cancelled, denied, unavailable, failed }
@@ -31,23 +39,39 @@ class ActionExecutor {
       final external = source == ActionSource.external;
       final requested = ref.read(actionsProvider)[id];
       if (requested == null) return ActionResult.unavailable;
-      if (external && (!settings.external || requested.access == ActionAccess.internal)) return ActionResult.denied;
+      if (external &&
+          (!settings.external || requested.access == ActionAccess.internal))
+        return ActionResult.denied;
       if (requested.login && !ref.read(userStoreProvider).isLogin) {
         _loggingIn = true;
         try {
-          if (await router.push<bool>(AppRoutes.login) != true) return ActionResult.cancelled;
+          if (await router.push<bool>(AppRoutes.login) != true)
+            return ActionResult.cancelled;
         } finally {
           _loggingIn = false;
         }
       }
       final action = ref.read(actionsProvider)[id];
-      if (action == null || (action.login && !ref.read(userStoreProvider).isLogin)) return ActionResult.unavailable;
-      if (external && !ref.read(actionSettingsProvider).allows(action)) return ActionResult.denied;
+      if (action == null ||
+          (action.login && !ref.read(userStoreProvider).isLogin))
+        return ActionResult.unavailable;
+      if (external && !ref.read(actionSettingsProvider).allows(action))
+        return ActionResult.denied;
       if (action.target != null) {
-        return await launchUrl(action.target!, mode: LaunchMode.externalApplication) ? ActionResult.opened : ActionResult.failed;
+        return await launchUrl(
+              action.target!,
+              mode: LaunchMode.externalApplication,
+            )
+            ? ActionResult.opened
+            : ActionResult.failed;
       }
-      final tileQr = source == ActionSource.home && id == 'payment' && ref.read(paymentStoreProvider).openQrCodeFromTile;
-      final route = tileQr ? '${AppRoutes.paymentQrCode}?from=tile' : action.route!;
+      final tileQr =
+          source == ActionSource.home &&
+          id == 'payment' &&
+          ref.read(paymentStoreProvider).openQrCodeFromTile;
+      final route = tileQr
+          ? '${AppRoutes.paymentQrCode}?from=tile'
+          : action.route!;
       await router.push<void>(route);
       return ActionResult.opened;
     } catch (error, stack) {

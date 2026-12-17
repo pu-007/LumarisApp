@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/extensions/localization_extensions.dart';
-import '../../../features/education/apis/link_api.dart';
+import '../../../features/actions/school_actions.dart';
 import '../../../features/education/models/link_model.dart';
 import '../../../state/user_store.dart';
 import '../../components/loading_state_view.dart';
@@ -19,18 +19,8 @@ class LinkPage extends ConsumerStatefulWidget {
 }
 
 class _LinkPageState extends ConsumerState<LinkPage> {
-  late Future<List<CategoryModel>> _linksFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    _linksFuture = LinkApi.getLinks();
-  }
-
   void _refreshLinks() {
-    setState(() {
-      _linksFuture = LinkApi.getLinks();
-    });
+    ref.invalidate(schoolLinksProvider);
   }
 
   @override
@@ -57,7 +47,7 @@ class _LinkPageState extends ConsumerState<LinkPage> {
               subtitle: l10n.guestModeSubtitle,
             )
           : FutureBuilder<List<CategoryModel>>(
-              future: _linksFuture,
+              future: ref.watch(schoolLinksProvider.future),
               builder: (context, snapshot) {
                 if (snapshot.connectionState != ConnectionState.done) {
                   return LoadingStateView(

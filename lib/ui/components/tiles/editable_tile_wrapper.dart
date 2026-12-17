@@ -6,6 +6,8 @@ import 'package:luamris_ui/luamris_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../state/tile_edit_notifier.dart';
+import '../../../features/actions/action_settings.dart';
+import '../../../features/actions/app_action.dart';
 
 /// Wrapper for tiles that adds edit mode functionality
 class EditableTileWrapper extends ConsumerStatefulWidget {
@@ -13,6 +15,7 @@ class EditableTileWrapper extends ConsumerStatefulWidget {
   final String tileId;
   final int index;
   final bool isDragging;
+  final AppAction? action;
 
   const EditableTileWrapper({
     super.key,
@@ -20,6 +23,7 @@ class EditableTileWrapper extends ConsumerStatefulWidget {
     required this.tileId,
     required this.index,
     this.isDragging = false,
+    this.action,
   });
 
   @override
@@ -98,8 +102,7 @@ class _EditableTileWrapperState extends ConsumerState<EditableTileWrapper>
         ),
         if (isEditMode && !widget.isDragging) ...[
           Positioned.fill(
-            child: ReorderableDragStartListener(
-              index: widget.index,
+            child: AbsorbPointer(
               child: Container(
                 color: Colors.transparent,
                 alignment: Alignment.topRight,
@@ -122,6 +125,27 @@ class _EditableTileWrapperState extends ConsumerState<EditableTileWrapper>
             ),
           ),
           Positioned(top: 8, left: 8, child: _buildHideButton(controller)),
+          if (widget.action case final action?)
+            Positioned(
+              right: 0,
+              bottom: 0,
+              child: PopupMenuButton<ActionSize>(
+                padding: EdgeInsets.zero,
+                icon: const Icon(CupertinoIcons.resize, size: 18),
+                initialValue: ref.watch(actionSettingsProvider).size(action),
+                onSelected: (size) => ref
+                    .read(actionSettingsProvider.notifier)
+                    .save(
+                      ref
+                          .read(actionSettingsProvider)
+                          .changed('size:${action.id}', size.name),
+                    ),
+                itemBuilder: (context) => [
+                  for (final size in action.sizes)
+                    PopupMenuItem(value: size, child: Text(size.label)),
+                ],
+              ),
+            ),
         ],
       ],
     );

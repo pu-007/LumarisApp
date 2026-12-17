@@ -8,7 +8,10 @@ import '../../state/school_store.dart';
 import '../../state/user_store.dart';
 import 'app_action.dart';
 
-final actionSettingsProvider = NotifierProvider<ActionSettingsStore, ActionSettings>(ActionSettingsStore.new);
+final actionSettingsProvider =
+    NotifierProvider<ActionSettingsStore, ActionSettings>(
+      ActionSettingsStore.new,
+    );
 
 class ActionSettings {
   const ActionSettings(this.school, this.account, this._data);
@@ -18,34 +21,51 @@ class ActionSettings {
   final Map<String, dynamic> _data;
 
   bool get external => _data['external'] != false;
-  List<String> get menu => _list('menu', const ['payment.qrcode', 'schedule', 'bus', 'map']);
-  List<String> get slots => _list('slots', const ['payment.qrcode', '', '', '']);
+  List<String> get menu =>
+      _list('menu', const ['payment.qrcode', 'schedule', 'bus', 'map']);
+  List<String> get slots =>
+      _list('slots', const ['payment.qrcode', '', '', '']);
 
   List<String> _list(String key, List<String> fallback) {
     final value = _data[key];
-    if (value is! List || value.length > 4 || (key == 'slots' && value.length != 4) || value.any((item) => item is! String)) return fallback;
+    if (value is! List ||
+        value.length > 4 ||
+        (key == 'slots' && value.length != 4) ||
+        value.any((item) => item is! String))
+      return fallback;
     return value.cast<String>();
   }
 
   String _permission(AppAction action) => switch (action.access) {
     ActionAccess.sensitive => jsonEncode([school, account, action.id]),
-    ActionAccess.schoolTool => jsonEncode([school, action.id, action.target.toString()]),
+    ActionAccess.schoolTool => jsonEncode([
+      school,
+      action.id,
+      action.target.toString(),
+    ]),
     _ => action.id,
   };
 
   bool granted(AppAction action) {
     if (action.access == ActionAccess.internal ||
-        (action.access == ActionAccess.sensitive && (account ?? '').isEmpty)) return false;
+        (action.access == ActionAccess.sensitive && (account ?? '').isEmpty))
+      return false;
     final value = _data['allow:${_permission(action)}'];
     return value is bool ? value : action.access == ActionAccess.ordinary;
   }
 
   bool allows(AppAction action) => external && granted(action);
 
-  ActionSize size(AppAction action) => action.sizes.where((size) => size.name == _data['size:${action.id}']).firstOrNull ?? action.recommended;
+  ActionSize size(AppAction action) =>
+      action.sizes
+          .where((size) => size.name == _data['size:${action.id}'])
+          .firstOrNull ??
+      action.recommended;
 
-  ActionSettings changed(String key, Object value) => ActionSettings(school, account, {..._data, key: value});
-  ActionSettings authorize(AppAction action, bool enabled) => changed('allow:${_permission(action)}', enabled);
+  ActionSettings changed(String key, Object value) =>
+      ActionSettings(school, account, {..._data, key: value});
+  ActionSettings authorize(AppAction action, bool enabled) =>
+      changed('allow:${_permission(action)}', enabled);
 }
 
 class ActionSettingsStore extends Notifier<ActionSettings> {
@@ -53,12 +73,17 @@ class ActionSettingsStore extends Notifier<ActionSettings> {
 
   @override
   ActionSettings build() {
-    final school = ref.watch(schoolStoreProvider).school?.code.toUpperCase() ?? '';
+    final school =
+        ref.watch(schoolStoreProvider).school?.code.toUpperCase() ?? '';
     final user = ref.watch(userStoreProvider);
     final account = user.isLogin ? user.userData?.studentId : null;
     try {
       final data = PrefsService.instance.getString(_key);
-      return ActionSettings(school, account, data == null ? {} : jsonDecode(data) as Map<String, dynamic>);
+      return ActionSettings(
+        school,
+        account,
+        data == null ? {} : jsonDecode(data) as Map<String, dynamic>,
+      );
     } catch (error) {
       AppLogger.warning('快捷功能配置读取失败: $error');
       return ActionSettings(school, account, const {'external': false});
@@ -70,7 +95,10 @@ class ActionSettingsStore extends Notifier<ActionSettings> {
     final previous = state;
     state = next;
     try {
-      if (!await PrefsService.instance.setString(_key, jsonEncode(next._data))) {
+      if (!await PrefsService.instance.setString(
+        _key,
+        jsonEncode(next._data),
+      )) {
         throw StateError('App Actions');
       }
     } catch (error) {
