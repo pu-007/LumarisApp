@@ -16,11 +16,15 @@ final actionsProvider = Provider<Map<String, AppAction>>((ref) {
   final code = school?.code ?? '';
   final links =
       ref.watch(schoolLinksProvider).asData?.value ?? cachedSchoolLinks(code);
-  return {
-    for (final action in builtInActions)
-      if (action.supported(school)) action.id: action,
-    for (final action in schoolActions(code, links)) action.id: action,
-  };
+  final actions =
+      [
+        ...builtInActions.where((item) => item.supported(school)),
+        ...schoolActions(code, links),
+      ].indexed.toList()..sort((first, second) {
+        final order = second.$2.weight.compareTo(first.$2.weight);
+        return order == 0 ? first.$1.compareTo(second.$1) : order;
+      });
+  return {for (final (_, action) in actions) action.id: action};
 });
 
 enum ActionResult {

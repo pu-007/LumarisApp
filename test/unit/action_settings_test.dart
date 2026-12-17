@@ -1,5 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:ios_club_app/core/services/prefs_service.dart';
+import 'package:ios_club_app/features/actions/action_executor.dart';
 import 'package:ios_club_app/features/actions/action_settings.dart';
 import 'package:ios_club_app/features/actions/app_action.dart';
 import 'package:ios_club_app/features/actions/school_actions.dart';
@@ -11,6 +15,53 @@ void main() {
   final actions = {for (final action in builtInActions) action.id: action};
   final payment = actions['payment']!;
   final qr = actions['payment.qrcode']!;
+
+  test(
+    'should_rank_campus_actions_before_settings_and_keep_ties_stable',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      await PrefsService.init();
+      final container = ProviderContainer(
+        overrides: [
+          schoolLinksProvider.overrideWith(
+            (ref) async => const [
+              CategoryModel(
+                key: 'school',
+                name: 'school',
+                icon: '',
+                index: 0,
+                links: [
+                  LinkModel(
+                    key: 'seat',
+                    name: '预约',
+                    url: 'https://libspace.xauat.edu.cn/h5/',
+                    index: 0,
+                  ),
+                  LinkModel(
+                    key: 'edu',
+                    name: '教务',
+                    url: 'https://swjw.xauat.edu.cn/student/login',
+                    index: 1,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(schoolLinksProvider.future);
+      final registry = container.read(actionsProvider);
+      final ids = registry.keys.toList();
+      expect(ids.take(2), ['payment.qrcode', schoolActionId('XAUAT', 'seat')]);
+      expect(ids.reversed.take(3), ['license', 'agreement', 'privacy']);
+      final library = registry[schoolActionId('XAUAT', 'seat')]!;
+      final academic = registry[schoolActionId('XAUAT', 'edu')]!;
+      expect(library.icon, isNot(academic.icon));
+      expect(library.recommended, ActionSize.row);
+      expect(academic.recommended, ActionSize.small);
+    },
+  );
 
   test('should_default_to_browser_only_for_xauat_campus_destinations', () {
     AppAction tool(String url, {String school = 'XAUAT'}) =>

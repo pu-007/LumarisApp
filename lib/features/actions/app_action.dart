@@ -35,6 +35,8 @@ class AppAction {
     this.target,
     this.emoji,
     this.preferBrowser = false,
+    this.weight = 0,
+    this.initialSize,
     this.sizes = const [ActionSize.small, ActionSize.row, ActionSize.square],
   });
 
@@ -45,6 +47,8 @@ class AppAction {
   final Uri? target;
   final String? emoji;
   final bool preferBrowser;
+  final int weight;
+  final ActionSize? initialSize;
   String get intentAction => 'com.example.ios_club_app.action.OPEN.$id';
   final Feature? feature;
   final String? legacyId;
@@ -54,7 +58,7 @@ class AppAction {
 
   String get tileId => legacyId ?? id;
   ActionSize get recommended =>
-      legacyId == null ? sizes.first : ActionSize.square;
+      initialSize ?? (legacyId == null ? sizes.first : ActionSize.square);
   bool supported(School? school) =>
       feature == null || (school?.supports(feature!) ?? false);
   String get link => 'lumaris://action/$id';
@@ -66,6 +70,7 @@ final List<AppAction> builtInActions = [
     (text) => text.payment,
     CupertinoIcons.creditcard,
     AppRoutes.payment,
+    weight: 90,
     login: true,
     legacyId: '饭卡',
     feature: Feature.payment,
@@ -76,6 +81,7 @@ final List<AppAction> builtInActions = [
     (text) => text.paymentQrCode,
     CupertinoIcons.qrcode,
     AppRoutes.paymentQrCode,
+    weight: 100,
     login: true,
     feature: Feature.payment,
     access: ActionAccess.sensitive,
@@ -85,6 +91,7 @@ final List<AppAction> builtInActions = [
     (text) => text.schoolBus,
     CupertinoIcons.bus,
     AppRoutes.schoolBus,
+    weight: 80,
     login: true,
     legacyId: '校车',
     feature: Feature.busSchedule,
@@ -95,6 +102,7 @@ final List<AppAction> builtInActions = [
     (text) => text.electricity,
     CupertinoIcons.bolt,
     AppRoutes.electricity,
+    weight: 70,
     login: true,
     legacyId: '电费',
     feature: Feature.electricity,
@@ -105,6 +113,7 @@ final List<AppAction> builtInActions = [
     (text) => text.campusMap,
     CupertinoIcons.map,
     AppRoutes.campusMap,
+    weight: 60,
     feature: Feature.map,
   ),
   AppAction(
@@ -112,6 +121,7 @@ final List<AppAction> builtInActions = [
     (text) => text.campusNavigation,
     CupertinoIcons.link,
     AppRoutes.link,
+    weight: 50,
     login: true,
   ),
   AppAction(
@@ -119,6 +129,7 @@ final List<AppAction> builtInActions = [
     (text) => text.schedule,
     CupertinoIcons.calendar,
     AppRoutes.schedule,
+    weight: 85,
     sizes: ActionSize.values,
   ),
   AppAction(
@@ -126,6 +137,7 @@ final List<AppAction> builtInActions = [
     (text) => text.score,
     CupertinoIcons.chart_bar,
     AppRoutes.score,
+    weight: 45,
     login: true,
     feature: Feature.gradeQuery,
   ),
@@ -202,24 +214,28 @@ final List<AppAction> builtInActions = [
     (text) => text.privacyPolicy,
     CupertinoIcons.shield,
     AppRoutes.privacyPolicy,
+    weight: -100,
   ),
   AppAction(
     'agreement',
     (text) => text.userAgreement,
     CupertinoIcons.doc_text,
     AppRoutes.userAgreement,
+    weight: -100,
   ),
   AppAction(
     'license',
     (text) => text.licenseTitle,
     CupertinoIcons.doc,
     AppRoutes.license,
+    weight: -100,
   ),
   AppAction(
     'author',
     (text) => text.aboutAuthor,
     CupertinoIcons.person_2,
     AppRoutes.author,
+    weight: -90,
   ),
   AppAction(
     'mcp',

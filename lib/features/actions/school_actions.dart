@@ -43,16 +43,33 @@ List<AppAction> schoolActions(
         link.name.contains('选座') ||
         link.key.toLowerCase().contains('seat');
     final emoji = link.icon?.trim();
+    final campus = school.toUpperCase() == School.defaultCode;
+    final reservation = campus && uri.origin == 'https://libspace.xauat.edu.cn';
+    final academic =
+        campus &&
+        const {'swjw.xauat.edu.cn', 'gmis.xauat.edu.cn'}.contains(uri.host);
     actions[id] = AppAction(
       id,
       (_) => link.name,
-      library || seats ? CupertinoIcons.book : CupertinoIcons.link,
+      reservation
+          ? CupertinoIcons.bookmark_fill
+          : academic
+          ? CupertinoIcons.book_fill
+          : library || seats
+          ? CupertinoIcons.book
+          : CupertinoIcons.link,
       null,
+      weight: reservation
+          ? 95
+          : academic
+          ? 75
+          : 10,
+      initialSize: reservation ? ActionSize.row : null,
       emoji: emoji != null && emoji.length <= 32 && emoji.characters.length == 1
           ? emoji
           : null,
       preferBrowser:
-          school.toUpperCase() == School.defaultCode &&
+          campus &&
           (uri.host == 'xauat.edu.cn' ||
               uri.host.endsWith('.xauat.edu.cn') ||
               uri.host == '10.99.144.34'),
