@@ -5,12 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/extensions/localization_extensions.dart';
-import '../../../features/actions/school_actions.dart';
-import '../../../features/actions/action_executor.dart';
-import '../../../features/actions/action_settings.dart';
 import '../../../core/utils/platform_utils.dart';
-import '../../../state/school_store.dart';
+import '../../../features/actions/action_executor.dart';
+import '../../../features/actions/app_action.dart';
+import '../../../features/actions/school_actions.dart';
 import '../../../features/education/models/link_model.dart';
+import '../../../state/school_store.dart';
 import '../../../state/user_store.dart';
 import '../../components/loading_state_view.dart';
 import '../../components/page_app_bar.dart';
@@ -133,24 +133,24 @@ class ScoreBuilder extends ConsumerWidget {
 
   const ScoreBuilder({super.key, required this.categoryList});
 
-  Future<void> _launchURL(LinkModel link, WidgetRef ref) async {
-    final uri = Uri.parse(link.url);
-    if (PlatformUtils.isAndroid) {
+  Future<bool> _launchURL(LinkModel link, WidgetRef ref) async {
+    final uri = Uri.tryParse(link.url);
+    if (uri == null || !uri.hasScheme) return false;
+    if (PlatformUtils.isAndroid &&
+        const {'http', 'https'}.contains(uri.scheme)) {
       final school = ref.read(schoolStoreProvider).school?.code ?? '';
-      final action = ref.read(
-        actionsProvider,
-      )[schoolActionId(school, link.key)];
-      if (action != null &&
-          action.target == uri &&
-          ref.read(actionSettingsProvider).inBrowser(action)) {
-        await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
-        return;
-      }
+      final id = schoolActionId(school, link.key);
+      if (ref.read(actionsProvider)[id]?.target != uri) return false;
+      final result = await ref
+          .read(actionExecutorProvider)
+          .run(id, ActionSource.home);
+      return result == ActionResult.browser || result == ActionResult.opened;
     }
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } else {
-      throw StateError('Cannot launch campus tool');
+    try {
+      return await canLaunchUrl(uri) &&
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      return false;
     }
   }
 
@@ -178,7 +178,17 @@ class ScoreBuilder extends ConsumerWidget {
             dividerIndent: McSpacing.lg,
             children: [
               for (final link in categoryList.links)
-                _LinkItem(link: link, onTap: () => _launchURL(link, ref)),
+                _LinkItem(
+                  link: link,
+                  onTap: () async {
+                    if (!await _launchURL(link, ref) && context.mounted) {
+                      McFeedback.showMessage(
+                        context,
+                        message: context.l10n.loadFailed,
+                      );
+                    }
+                  },
+                ),
             ],
           ),
       ],

@@ -30,7 +30,7 @@ Future<void> pinAction(BuildContext context, AppAction action) async {
   );
   if (!context.mounted) return;
   if (success) {
-    McFeedback.showMessage(context, message: text.widgetAddSuccess);
+    McFeedback.showSuccess(context, message: text.widgetAddSuccess);
     return;
   }
   final openSettings = await showMcConfirmDialog(
@@ -375,7 +375,12 @@ class ActionPage extends ConsumerWidget {
                 permission(action),
                 McListTile(
                   title: Text(text.actionIntentCopy),
-                  subtitle: Text(action.intentAction),
+                  subtitle: Text(
+                    action.intentAction,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textDirection: TextDirection.ltr,
+                  ),
                   trailing: const Icon(CupertinoIcons.doc_on_doc),
                   onTap: () async {
                     await Clipboard.setData(
@@ -386,7 +391,12 @@ class ActionPage extends ConsumerWidget {
                 ),
                 McListTile(
                   title: Text(text.copyTooltip),
-                  subtitle: Text(action.link),
+                  subtitle: Text(
+                    action.link,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textDirection: TextDirection.ltr,
+                  ),
                   trailing: const Icon(CupertinoIcons.doc_on_doc),
                   onTap: () async {
                     await Clipboard.setData(ClipboardData(text: action.link));

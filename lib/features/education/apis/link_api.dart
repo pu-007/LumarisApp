@@ -22,7 +22,11 @@ class LinkApi {
                 .toList()
               ..sort((a, b) => a.index.compareTo(b.index)),
       );
-      return apiResponse.data ?? [];
+      final categories = apiResponse.data;
+      if (categories == null && propagateError) {
+        throw const FormatException('Missing SchoolNav data');
+      }
+      return categories ?? [];
     } catch (e, stackTrace) {
       if (kDebugMode) {
         AppLogger.error(
