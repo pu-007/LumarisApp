@@ -34,18 +34,16 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
     with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
   late final TileEditNotifier _tileEditController;
   String? _resizing;
-  Offset _delta = Offset.zero;
   ActionSize? _preview;
 
   void _resize(AppAction action, Offset delta, double width) {
     final initial = ref.read(actionSettingsProvider).size(action);
     final columns = _columns(width);
     final step = (width + _gap(width)) / columns;
-    _delta = delta == Offset.zero ? Offset.zero : _delta + delta;
     final target = nearestActionSize(
       action.sizes,
       initial,
-      _delta / step,
+      delta / step,
       columns,
     );
     if (_preview != null && target != _preview) HapticFeedback.selectionClick();
@@ -62,7 +60,6 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
     setState(() {
       _preview = null;
       _resizing = null;
-      _delta = Offset.zero;
     });
     if (action == null || target == null) return;
     final current = ref.read(actionSettingsProvider);

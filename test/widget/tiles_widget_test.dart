@@ -72,14 +72,50 @@ void main() {
       container.read(actionSettingsProvider).size(action),
       ActionSize.square,
     );
-    final handle = find
-        .descendant(of: wrapper, matching: find.byType(Tooltip))
-        .last;
-    await tester.drag(handle, const Offset(-132, -132));
+    final handle = find.byKey(ValueKey('resize:${action.id}'));
+    await tester.tap(handle);
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text(ActionSize.square.label), findsNothing);
+    expect(
+      container.read(actionSettingsProvider).size(action),
+      ActionSize.square,
+    );
+    final cancelled = await tester.startGesture(tester.getCenter(handle));
+    await cancelled.moveBy(const Offset(-132, -132));
+    await tester.pump(const Duration(milliseconds: 200));
+    await cancelled.cancel();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(
+      container.read(actionSettingsProvider).size(action),
+      ActionSize.square,
+    );
+    final drag = await tester.startGesture(tester.getCenter(handle));
+    await tester.pump(const Duration(milliseconds: 800));
+    for (var step = 0; step < 12; step++) {
+      await drag.moveBy(const Offset(-11, -11));
+      await tester.pump(const Duration(milliseconds: 40));
+    }
+    expect(
+      container.read(actionSettingsProvider).size(action),
+      ActionSize.square,
+    );
+    await drag.up();
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(
       container.read(actionSettingsProvider).size(action),
       ActionSize.small,
+    );
+    await tester.drag(handle, const Offset(132, 0));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(container.read(actionSettingsProvider).size(action), ActionSize.row);
+    await tester.drag(handle, const Offset(0, 132));
+    await tester.pump();
+    expect(
+      container.read(actionSettingsProvider).size(action),
+      ActionSize.square,
     );
     await tester.pumpWidget(const SizedBox.shrink());
   });

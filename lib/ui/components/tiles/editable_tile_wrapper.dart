@@ -1,17 +1,12 @@
 import 'dart:async';
 
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show
-        CupertinoActionSheet,
-        CupertinoActionSheetAction,
-        CupertinoIcons,
-        showCupertinoModalPopup;
+import 'package:flutter/gestures.dart' show EagerGestureRecognizer;
+
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/extensions/localization_extensions.dart';
-import '../../../features/actions/action_settings.dart';
 import '../../../features/actions/app_action.dart';
 import '../../../state/tile_edit_notifier.dart';
 
@@ -49,43 +44,27 @@ class _EditableTileWrapperState extends ConsumerState<EditableTileWrapper>
   late Animation<double> _jiggleAnimation;
   Timer? _jiggleDelayTimer;
 
-  Future<void> _chooseSize(AppAction action) async {
-    final current = ref.read(actionSettingsProvider).size(action);
-    final brightness = context.mc.colors.brightness;
-    final size = await showCupertinoModalPopup<ActionSize>(
-      context: context,
-      builder: (popup) => MediaQuery(
-        data: MediaQuery.of(popup).copyWith(platformBrightness: brightness),
-        child: CupertinoActionSheet(
-          title: Text(action.title(context.l10n)),
-          actions: [
-            for (final option in action.sizes)
-              CupertinoActionSheetAction(
-                isDefaultAction: option == current,
-                onPressed: () => Navigator.pop(popup, option),
-                child: Text(option.label),
-              ),
-          ],
-          cancelButton: CupertinoActionSheetAction(
-            onPressed: () => Navigator.pop(popup),
-            child: Text(context.l10n.cancel),
-          ),
-        ),
-      ),
-    );
-    if (!mounted || size == null || size == current) return;
-    try {
-      await ref
-          .read(actionSettingsProvider.notifier)
-          .save(
-            ref
-                .read(actionSettingsProvider)
-                .changed('size:${action.id}', size.name),
-          );
-    } catch (_) {
-      if (mounted) {
-        McFeedback.showMessage(context, message: context.l10n.saveFailedRetry);
-      }
+  int? _resizePointer;
+  Offset _resizeStart = Offset.zero;
+
+  void _beginResize(PointerDownEvent event) {
+    if (_resizePointer != null) return;
+    _resizePointer = event.pointer;
+    _resizeStart = event.position;
+  }
+
+  void _moveResize(PointerMoveEvent event) {
+    if (event.pointer != _resizePointer) return;
+    widget.onResize?.call(event.position - _resizeStart);
+  }
+
+  void _endResize(PointerEvent event) {
+    if (event.pointer != _resizePointer) return;
+    _resizePointer = null;
+    if (event is PointerCancelEvent) {
+      widget.onResizeCancel?.call();
+    } else {
+      widget.onResizeEnd?.call();
     }
   }
 
@@ -181,17 +160,23 @@ class _EditableTileWrapperState extends ConsumerState<EditableTileWrapper>
             Positioned(
               right: 0,
               bottom: 0,
-              child: GestureDetector(
+              child: RawGestureDetector(
+                key: ValueKey('resize:${action.id}'),
                 behavior: HitTestBehavior.opaque,
-                onPanStart: (_) => widget.onResize?.call(Offset.zero),
-                onPanUpdate: (details) => widget.onResize?.call(details.delta),
-                onPanEnd: (_) => widget.onResizeEnd?.call(),
-                onPanCancel: widget.onResizeCancel,
-                onTap: () => _chooseSize(action),
-                child: Tooltip(
-                  message: ref.watch(actionSettingsProvider).size(action).label,
+                gestures: {
+                  EagerGestureRecognizer:
+                      GestureRecognizerFactoryWithHandlers<
+                        EagerGestureRecognizer
+                      >(EagerGestureRecognizer.new, (recognizer) {}),
+                },
+                child: Listener(
+                  behavior: HitTestBehavior.opaque,
+                  onPointerDown: _beginResize,
+                  onPointerMove: _moveResize,
+                  onPointerUp: _endResize,
+                  onPointerCancel: _endResize,
                   child: SizedBox.square(
-                    dimension: 38,
+                    dimension: 44,
                     child: Center(
                       child: DecoratedBox(
                         decoration: BoxDecoration(
