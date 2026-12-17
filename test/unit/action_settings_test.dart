@@ -16,6 +16,23 @@ void main() {
   final payment = actions['payment']!;
   final qr = actions['payment.qrcode']!;
 
+  test('should_enable_reservation_zoom_only_for_the_campus_https_origin', () {
+    expect(
+      isSeatReservation(Uri.parse('https://libspace.xauat.edu.cn/h5/')),
+      isTrue,
+    );
+    for (final url in [
+      'http://libspace.xauat.edu.cn/',
+      'https://libspace.xauat.edu.cn.example.org/',
+      'https://libspace.xauat.edu.cn:8888/',
+      'https://user@libspace.xauat.edu.cn/',
+      'https://swjw.xauat.edu.cn/',
+      'about:blank',
+    ]) {
+      expect(isSeatReservation(Uri.parse(url)), isFalse, reason: url);
+    }
+  });
+
   test(
     'should_rank_campus_actions_before_settings_and_keep_ties_stable',
     () async {

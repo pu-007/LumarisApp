@@ -18,6 +18,13 @@ import 'app_action.dart';
 String schoolActionId(String school, String key) =>
     'tool.${base64Url.encode(utf8.encode(jsonEncode([school, key]))).replaceAll('=', '')}';
 
+bool isSeatReservation(Uri? uri) =>
+    uri != null &&
+    uri.scheme == 'https' &&
+    uri.userInfo.isEmpty &&
+    uri.host == 'libspace.xauat.edu.cn' &&
+    uri.port == 443;
+
 List<AppAction> schoolActions(
   String school,
   Iterable<CategoryModel> categories,
@@ -44,7 +51,7 @@ List<AppAction> schoolActions(
         link.key.toLowerCase().contains('seat');
     final emoji = link.icon?.trim();
     final campus = school.toUpperCase() == School.defaultCode;
-    final reservation = campus && uri.origin == 'https://libspace.xauat.edu.cn';
+    final reservation = campus && isSeatReservation(uri);
     final academic =
         campus &&
         const {'swjw.xauat.edu.cn', 'gmis.xauat.edu.cn'}.contains(uri.host);
