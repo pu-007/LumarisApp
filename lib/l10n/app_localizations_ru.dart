@@ -9,6 +9,10 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get reservationBrowserHint =>
+      'Меняйте масштаб страницы бронирования двумя пальцами. Может потребоваться повторный вход. Нажмите на компас вверху справа для перехода в браузер.';
+
+  @override
   String get hideFromRecents => 'Скрыть из недавних';
 
   @override

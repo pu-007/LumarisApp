@@ -9,6 +9,10 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get reservationBrowserHint =>
+      'Mit zwei Fingern zoomen. Eventuell ist eine erneute Anmeldung erforderlich. Über den Kompass oben rechts zum Browser wechseln.';
+
+  @override
   String get hideFromRecents => 'In der App-Übersicht ausblenden';
 
   @override

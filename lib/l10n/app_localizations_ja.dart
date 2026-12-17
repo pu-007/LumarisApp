@@ -9,6 +9,10 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get reservationBrowserHint =>
+      '予約ページはピンチで拡大できます。初回は再ログインが必要な場合があります。右上のコンパスでブラウザに切り替えます。';
+
+  @override
   String get hideFromRecents => '履歴から非表示にする';
 
   @override

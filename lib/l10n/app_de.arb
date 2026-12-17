@@ -1,4 +1,5 @@
 {
+  "reservationBrowserHint": "Mit zwei Fingern zoomen. Eventuell ist eine erneute Anmeldung erforderlich. Über den Kompass oben rechts zum Browser wechseln.",
   "hideFromRecents": "In der App-Übersicht ausblenden",
   "hideFromRecentsHint": "Verhindert versehentliches Wegwischen. Über den Startbildschirm erneut öffnen. Android kann die App im Hintergrund weiterhin beenden.",
   "helpShortcuts": "Karten unter Einstellungen → Kurzbefehle wählen. Auf der Startseite auf Bearbeiten tippen, zum Verschieben gedrückt halten und zum Skalieren die rechte untere Ecke ziehen.",

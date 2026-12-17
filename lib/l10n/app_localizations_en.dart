@@ -9,6 +9,10 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get reservationBrowserHint =>
+      'Pinch to zoom on the booking page. You may need to sign in again. Tap the compass at the top right to switch to your browser.';
+
+  @override
   String get hideFromRecents => 'Hide from Recents';
 
   @override

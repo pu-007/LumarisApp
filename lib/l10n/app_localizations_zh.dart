@@ -9,6 +9,9 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get reservationBrowserHint => '预约页支持双指缩放，首次使用可能需要重新登录。点右上角指南针可切换到浏览器。';
+
+  @override
   String get hideFromRecents => '在最近任务中隐藏';
 
   @override
@@ -2891,6 +2894,10 @@ class AppLocalizationsZh extends AppLocalizations {
 /// The translations for Chinese, using the Han script (`zh_Hant`).
 class AppLocalizationsZhHant extends AppLocalizationsZh {
   AppLocalizationsZhHant() : super('zh_Hant');
+
+  @override
+  String get reservationBrowserHint =>
+      '預約頁面支援雙指縮放，首次使用可能需要重新登入。點右上角指南針可切換至瀏覽器。';
 
   @override
   String get hideFromRecents => '在最近使用的應用程式中隱藏';

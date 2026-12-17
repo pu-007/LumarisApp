@@ -14,6 +14,7 @@ import '../../../features/actions/action_channel.dart';
 import '../../../features/actions/action_executor.dart';
 import '../../../features/actions/action_settings.dart';
 import '../../../features/actions/app_action.dart';
+import '../../../features/actions/school_actions.dart';
 import '../../../routes/router.dart';
 import '../../../state/tile_edit_notifier.dart';
 import '../../components/page_app_bar.dart';
@@ -340,7 +341,10 @@ class ActionPage extends ConsumerWidget {
                 text.actionBrowser,
                 settings.inBrowser(action),
                 (value) => save(settings.browser(action, value)),
-                subtitle: text.actionBrowserHint,
+                subtitle:
+                    action.preferBrowser && isSeatReservation(action.target)
+                    ? text.reservationBrowserHint
+                    : text.actionBrowserHint,
               ),
             toggle(
               text.addToHome,

@@ -1,4 +1,6 @@
 {
+  "reservationBrowserHint": "预约页支持双指缩放，首次使用可能需要重新登录。点右上角指南针可切换到浏览器。",
+  "@reservationBrowserHint": {"description":"图书馆预约页缩放与浏览器登录说明"},
   "hideFromRecents": "在最近任务中隐藏",
   "@hideFromRecents": {"description":"隐藏 Android 最近任务卡片"},
   "hideFromRecentsHint": "隐藏光序卡片，避免误划。仍可从桌面打开，系统仍可能停止后台运行。",
