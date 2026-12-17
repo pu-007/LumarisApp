@@ -7,6 +7,12 @@ import 'package:ios_club_app/core/utils/platform_utils.dart';
 import 'package:ios_club_app/features/system/tile_service.dart';
 import 'package:ios_club_app/state/app_states.dart';
 
+import '../features/actions/action_executor.dart';
+import '../features/actions/action_settings.dart';
+import '../features/actions/app_action.dart';
+import '../features/education/models/login_mode.dart';
+import '../features/education/services/login_mode_service.dart';
+
 typedef TileConfigurationReader = Future<TileConfigurationList> Function();
 typedef TileConfigurationWriter =
     Future<void> Function(TileConfigurationList config);
@@ -45,8 +51,49 @@ class TileEditNotifier extends Notifier<TileEditState> {
   @override
   TileEditState build() {
     ref.onDispose(_cancelInactivityTimer);
+    ref.listen(actionsProvider, (_, actions) {
+      if (!state.isLoading && !state.isEditMode) _applyDefaults(actions);
+    });
     Future<void>.microtask(_loadConfiguration);
     return TileEditState(config: TileConfigurationList.defaultConfig());
+  }
+
+  void _applyDefaults(Map<String, AppAction> actions) {
+    final tiles = state.config.configurations;
+    if (tiles.length != 3 || !actions.containsKey('payment.qrcode')) return;
+    final defaults = TileConfigurationList.defaultConfig().configurations;
+    if (!defaults.every(tiles.contains)) return;
+    final settings = ref.read(actionSettingsProvider);
+    if (settings.school != 'XAUAT') return;
+    for (final id in ['payment', 'electricity', 'bus']) {
+      final action = actions[id];
+      if (action == null || settings.size(action) != ActionSize.square) return;
+    }
+    final tools = actions.values.where((item) => item.preferBrowser);
+    final library = tools
+        .where((item) => item.target?.origin == 'https://libspace.xauat.edu.cn')
+        .firstOrNull;
+    if (library == null) return;
+    final graduate = LoginModeService.current == LoginMode.graduate;
+    final host = graduate ? 'gmis.xauat.edu.cn' : 'swjw.xauat.edu.cn';
+    final academic = tools
+        .where((item) => item.target?.origin == 'https://$host')
+        .firstOrNull;
+    if (academic == null) return;
+    state = state.copyWith(
+      config: state.config.copyWith(
+        configurations: [
+          ...tiles,
+          TileConfiguration(id: library.id, order: 3, isVisible: true),
+          TileConfiguration(id: academic.id, order: 4, isVisible: true),
+          const TileConfiguration(
+            id: 'payment.qrcode',
+            order: 5,
+            isVisible: true,
+          ),
+        ],
+      ),
+    );
   }
 
   bool get isEditMode => state.isEditMode;
@@ -85,6 +132,7 @@ class TileEditNotifier extends Notifier<TileEditState> {
       }
 
       state = state.copyWith(config: loadedConfig);
+      _applyDefaults(ref.read(actionsProvider));
     } catch (_) {
       state = state.copyWith(config: TileConfigurationList.defaultConfig());
     } finally {

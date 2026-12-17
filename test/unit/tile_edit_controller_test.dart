@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_club_app/core/models/tile_configuration.dart';
 import 'package:ios_club_app/core/services/prefs_service.dart';
+import 'package:ios_club_app/features/actions/school_actions.dart';
+import 'package:ios_club_app/features/education/models/link_model.dart';
 import 'package:ios_club_app/state/tile_edit_notifier.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -35,6 +37,57 @@ void main() {
       container.read(tileEditControllerProvider.notifier);
 
   group('TileEditController', () {
+    test(
+      'should_fill_the_original_gap_once_when_school_tools_arrive',
+      () async {
+        var links = <CategoryModel>[];
+        final scope = ProviderContainer(
+          overrides: [schoolLinksProvider.overrideWith((ref) async => links)],
+        );
+        addTearDown(scope.dispose);
+        final store = scope.read(tileEditControllerProvider.notifier);
+        await waitForLoad();
+        expect(store.visibleTiles, hasLength(3));
+        links = const [
+          CategoryModel(
+            key: 'campus',
+            name: '校园',
+            icon: '',
+            index: 0,
+            links: [
+              LinkModel(
+                key: 'library',
+                name: '预约',
+                url: 'https://libspace.xauat.edu.cn/h5/',
+                index: 0,
+              ),
+              LinkModel(
+                key: 'edu',
+                name: '教务',
+                url: 'https://swjw.xauat.edu.cn/student/login',
+                index: 1,
+              ),
+            ],
+          ),
+        ];
+        await scope.refresh(schoolLinksProvider.future);
+        final seat = schoolActionId('XAUAT', 'library');
+        expect(store.visibleTiles.map((tile) => tile.id), [
+          '电费',
+          '校车',
+          '饭卡',
+          seat,
+          schoolActionId('XAUAT', 'edu'),
+          'payment.qrcode',
+        ]);
+        await store.toggleVisibility(seat);
+        await scope.refresh(schoolLinksProvider.future);
+        await store.reload();
+        expect(store.isTileVisible(seat), isFalse);
+        expect(store.visibleTiles, hasLength(5));
+      },
+    );
+
     test('should_initialize_with_default_configuration', () async {
       final store = controller();
       await waitForLoad();
