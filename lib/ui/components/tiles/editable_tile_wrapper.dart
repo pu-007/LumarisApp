@@ -125,6 +125,7 @@ class _EditableTileWrapperState extends ConsumerState<EditableTileWrapper>
 
     final colors = context.mc.colors;
     final content = Stack(
+      fit: StackFit.passthrough,
       clipBehavior: Clip.none,
       children: [
         McSmoothCorners.clip(
@@ -155,7 +156,7 @@ class _EditableTileWrapperState extends ConsumerState<EditableTileWrapper>
               ),
             ),
           ),
-          Positioned(top: 8, left: 8, child: _buildHideButton(controller)),
+          Positioned(top: 0, left: 0, child: _buildHideButton(controller)),
           if (widget.action case final action?)
             Positioned(
               right: 0,
@@ -177,14 +178,15 @@ class _EditableTileWrapperState extends ConsumerState<EditableTileWrapper>
                   onPointerCancel: _endResize,
                   child: SizedBox.square(
                     dimension: 44,
-                    child: Center(
+                    child: Align(
+                      alignment: const Alignment(1.4, 1.4),
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: colors.primary,
                         ),
                         child: Padding(
-                          padding: const EdgeInsets.all(5),
+                          padding: const EdgeInsets.all(3),
                           child: Icon(
                             CupertinoIcons.resize,
                             color: colors.onAccent,

@@ -1,4 +1,9 @@
 {
+  "warehouseShortTitle": "Adapter",
+  "styleShortTitle": "Stil",
+  "licenseShortTitle": "Lizenzen",
+  "seatShortTitle": "Plätze",
+  "toolboxShortTitle": "Tools",
   "reservationBrowserHint": "Mit zwei Fingern zoomen. Eventuell ist eine erneute Anmeldung erforderlich. Über den Kompass oben rechts zum Browser wechseln.",
   "hideFromRecents": "In der App-Übersicht ausblenden",
   "hideFromRecentsHint": "Verhindert versehentliches Wegwischen. Über den Startbildschirm erneut öffnen. Android kann die App im Hintergrund weiterhin beenden.",

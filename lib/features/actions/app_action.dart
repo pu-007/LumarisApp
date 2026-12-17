@@ -93,6 +93,7 @@ final List<AppAction> builtInActions = [
     (text) => text.schoolBus,
     CupertinoIcons.bus,
     AppRoutes.schoolBus,
+    initialSize: ActionSize.row,
     weight: 80,
     login: true,
     legacyId: '校车',
@@ -104,6 +105,7 @@ final List<AppAction> builtInActions = [
     (text) => text.electricity,
     CupertinoIcons.bolt,
     AppRoutes.electricity,
+    initialSize: ActionSize.row,
     weight: 70,
     login: true,
     legacyId: '电费',
@@ -121,8 +123,9 @@ final List<AppAction> builtInActions = [
   AppAction(
     'tools',
     (text) => text.campusNavigation,
-    CupertinoIcons.link,
+    CupertinoIcons.briefcase,
     AppRoutes.link,
+    shortTitle: (text) => text.toolboxShortTitle,
     weight: 50,
     login: true,
   ),
@@ -156,18 +159,21 @@ final List<AppAction> builtInActions = [
     (text) => text.customCourseManage,
     CupertinoIcons.pencil,
     AppRoutes.customCourseManage,
+    shortTitle: (text) => text.helpInstructionCourse,
   ),
   AppAction(
     'schedule.import',
     (text) => text.htmlImport,
     CupertinoIcons.arrow_down_doc,
     AppRoutes.htmlImport,
+    shortTitle: (text) => text.importSchedule,
   ),
   AppAction(
     'schedule.warehouse',
     (text) => text.warehouseImport,
     CupertinoIcons.archivebox,
     AppRoutes.warehouseImport,
+    shortTitle: (text) => text.warehouseShortTitle,
   ),
   AppAction(
     'schedule.settings',
@@ -180,6 +186,7 @@ final List<AppAction> builtInActions = [
     (text) => text.schedulePersonalization,
     CupertinoIcons.paintbrush,
     AppRoutes.schedulePersonalization,
+    shortTitle: (text) => text.styleShortTitle,
   ),
   AppAction(
     'profile',
@@ -198,6 +205,7 @@ final List<AppAction> builtInActions = [
     (text) => text.settingsAbout,
     CupertinoIcons.settings,
     AppRoutes.about,
+    shortTitle: (text) => text.settings,
   ),
   AppAction(
     'feedback',
@@ -230,6 +238,7 @@ final List<AppAction> builtInActions = [
     (text) => text.licenseTitle,
     CupertinoIcons.doc,
     AppRoutes.license,
+    shortTitle: (text) => text.licenseShortTitle,
     weight: -100,
   ),
   AppAction(
@@ -244,6 +253,7 @@ final List<AppAction> builtInActions = [
     (text) => text.mcpTitle,
     CupertinoIcons.link,
     AppRoutes.mcp,
+    shortTitle: (_) => 'MCP',
     access: ActionAccess.internal,
   ),
 ];

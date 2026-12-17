@@ -1,4 +1,9 @@
 {
+  "warehouseShortTitle": "倉庫匯入",
+  "styleShortTitle": "個人化",
+  "licenseShortTitle": "授權條款",
+  "seatShortTitle": "預座",
+  "toolboxShortTitle": "工具箱",
   "reservationBrowserHint": "預約頁面支援雙指縮放，首次使用可能需要重新登入。點右上角指南針可切換至瀏覽器。",
   "hideFromRecents": "在最近使用的應用程式中隱藏",
   "hideFromRecentsHint": "隱藏光序卡片，避免誤滑。仍可從桌面開啟，系統仍可能停止背景執行。",

@@ -10,8 +10,7 @@ import 'package:ios_club_app/state/app_states.dart';
 import '../features/actions/action_executor.dart';
 import '../features/actions/action_settings.dart';
 import '../features/actions/app_action.dart';
-import '../features/education/models/login_mode.dart';
-import '../features/education/services/login_mode_service.dart';
+import '../features/actions/school_actions.dart';
 
 typedef TileConfigurationReader = Future<TileConfigurationList> Function();
 typedef TileConfigurationWriter =
@@ -60,37 +59,56 @@ class TileEditNotifier extends Notifier<TileEditState> {
 
   void _applyDefaults(Map<String, AppAction> actions) {
     final tiles = state.config.configurations;
-    if (tiles.length != 3 || !actions.containsKey('payment.qrcode')) return;
-    final defaults = TileConfigurationList.defaultConfig().configurations;
-    if (!defaults.every(tiles.contains)) return;
-    final settings = ref.read(actionSettingsProvider);
-    if (settings.school != 'XAUAT') return;
-    for (final id in ['payment', 'electricity', 'bus']) {
-      final action = actions[id];
-      if (action == null || settings.size(action) != ActionSize.square) return;
+    const ids = ['payment', 'bus', 'electricity', 'tools', 'map'];
+    if (!ids.every(actions.containsKey)) return;
+    final reservation = actions.values
+        .where((item) => item.preferBrowser && isSeatReservation(item.target))
+        .firstOrNull;
+    final defaults = [
+      for (final (order, id) in ids.indexed)
+        TileConfiguration(
+          id: actions[id]!.tileId,
+          order: order,
+          isVisible: true,
+        ),
+    ];
+    if (tiles.length == defaults.length) {
+      if (reservation == null || !defaults.every(tiles.contains)) return;
+    } else if ((tiles.length != 3 && tiles.length != 6) ||
+        !TileConfigurationList.defaultConfig().configurations.every(
+          tiles.contains,
+        )) {
+      return;
     }
-    final tools = actions.values.where((item) => item.preferBrowser);
-    final library = tools
-        .where((item) => item.target?.origin == 'https://libspace.xauat.edu.cn')
-        .firstOrNull;
-    if (library == null) return;
-    final graduate = LoginModeService.current == LoginMode.graduate;
-    final host = graduate ? 'gmis.xauat.edu.cn' : 'swjw.xauat.edu.cn';
-    final academic = tools
-        .where((item) => item.target?.origin == 'https://$host')
-        .firstOrNull;
-    if (academic == null) return;
+    if (tiles.length == 6) {
+      final visible = state.config.getVisibleTiles();
+      if (visible.length != 6 ||
+          !isSeatReservation(actions[visible[3].id]?.target) ||
+          !const {
+            'swjw.xauat.edu.cn',
+            'gmis.xauat.edu.cn',
+          }.contains(actions[visible[4].id]?.target?.host) ||
+          visible[5].id != 'payment.qrcode') {
+        return;
+      }
+    }
+    final settings = ref.read(actionSettingsProvider);
+    final current = tiles.map((tile) => tile.id).toSet();
+    if (actions.values.any(
+      (item) => current.contains(item.tileId) && settings.hasSavedSize(item),
+    )) {
+      return;
+    }
     state = state.copyWith(
       config: state.config.copyWith(
         configurations: [
-          ...tiles,
-          TileConfiguration(id: library.id, order: 3, isVisible: true),
-          TileConfiguration(id: academic.id, order: 4, isVisible: true),
-          const TileConfiguration(
-            id: 'payment.qrcode',
-            order: 5,
-            isVisible: true,
-          ),
+          ...defaults,
+          if (reservation != null)
+            TileConfiguration(
+              id: reservation.tileId,
+              order: defaults.length,
+              isVisible: true,
+            ),
         ],
       ),
     );

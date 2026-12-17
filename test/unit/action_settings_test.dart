@@ -8,6 +8,7 @@ import 'package:ios_club_app/features/actions/action_settings.dart';
 import 'package:ios_club_app/features/actions/app_action.dart';
 import 'package:ios_club_app/features/actions/school_actions.dart';
 import 'package:ios_club_app/features/education/models/link_model.dart';
+import 'package:ios_club_app/l10n/app_localizations_zh.dart';
 import 'package:ios_club_app/ui/pages/home_page/tiles_widget.dart';
 
 void main() {
@@ -15,6 +16,42 @@ void main() {
   final actions = {for (final action in builtInActions) action.id: action};
   final payment = actions['payment']!;
   final qr = actions['payment.qrcode']!;
+
+  test('should_keep_full_campus_names_when_registering_short_titles', () {
+    const names = {
+      '本科生教务系统': '本教务',
+      '研究生教务系统': '研教务',
+      '图书馆座位预约': '预座',
+      '图书馆书籍查阅': '查书',
+      '实验室开放平台': '实验室',
+    };
+    final text = AppLocalizationsZh();
+    final tools = schoolActions('XAUAT', [
+      CategoryModel(
+        key: 'links',
+        name: '校园',
+        icon: '',
+        index: 0,
+        links: [
+          for (final name in names.keys)
+            LinkModel(
+              key: name,
+              name: name,
+              url: name == '图书馆座位预约'
+                  ? 'https://libspace.xauat.edu.cn/h5/'
+                  : 'https://xauat.edu.cn/',
+              index: 0,
+            ),
+        ],
+      ),
+    ]);
+    expect({
+      for (final tool in tools) tool.title(text): tool.shortTitle?.call(text),
+    }, names);
+    expect(settings.size(payment), ActionSize.square);
+    expect(settings.size(actions['bus']!), ActionSize.row);
+    expect(settings.size(actions['electricity']!), ActionSize.row);
+  });
 
   test('should_enable_reservation_zoom_only_for_the_campus_https_origin', () {
     expect(

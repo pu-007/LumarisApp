@@ -9,6 +9,21 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get warehouseShortTitle => '저장소';
+
+  @override
+  String get styleShortTitle => '스타일';
+
+  @override
+  String get licenseShortTitle => '라이선스';
+
+  @override
+  String get seatShortTitle => '좌석 예약';
+
+  @override
+  String get toolboxShortTitle => '도구함';
+
+  @override
   String get reservationBrowserHint =>
       '예약 페이지에서 두 손가락으로 확대할 수 있습니다. 처음에는 다시 로그인해야 할 수 있습니다. 오른쪽 위 나침반을 눌러 브라우저로 전환하세요.';
 

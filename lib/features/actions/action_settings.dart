@@ -100,6 +100,8 @@ class ActionSettings {
     return Icon(icon, size: size, color: color);
   }
 
+  bool hasSavedSize(AppAction action) => _data.containsKey('size:${action.id}');
+
   ActionSize size(AppAction action) =>
       action.sizes
           .where((size) => size.name == _data['size:${action.id}'])

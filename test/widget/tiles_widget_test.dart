@@ -6,6 +6,7 @@ import 'package:ios_club_app/core/services/prefs_service.dart';
 import 'package:ios_club_app/features/actions/action_settings.dart';
 import 'package:ios_club_app/features/actions/app_action.dart';
 import 'package:ios_club_app/ui/components/tiles/editable_tile_wrapper.dart';
+import 'package:ios_club_app/ui/components/tiles/campus_service_tile.dart';
 import 'package:ios_club_app/features/education/models/payment_model.dart';
 import 'package:ios_club_app/l10n/app_localizations.dart';
 import 'package:ios_club_app/state/electricity_store.dart';
@@ -14,9 +15,9 @@ import 'package:ios_club_app/state/tile_edit_notifier.dart';
 import 'package:ios_club_app/ui/pages/home_page/tiles_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-List<Override> _overrides() => [
+List<Override> _overrides({TileConfigurationList? layout}) => [
   tileConfigurationReaderProvider.overrideWithValue(
-    () async => TileConfigurationList.defaultConfig(),
+    () async => layout ?? TileConfigurationList.defaultConfig(),
   ),
   tileConfigurationWriterProvider.overrideWithValue((config) async {}),
   availableTilesReaderProvider.overrideWithValue(
@@ -39,7 +40,127 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({'username': 'student-1'});
     await PrefsService.init();
+    await PrefsService.instance.clear();
   });
+
+  Future<ProviderContainer> showGrid(
+    WidgetTester tester,
+    Map<String, ActionSize> sizes,
+  ) async {
+    final tiles = <TileConfiguration>[];
+    final container = ProviderContainer(
+      overrides: _overrides(
+        layout: TileConfigurationList(
+          configurations: tiles,
+          lastModified: DateTime.now(),
+        ),
+      ),
+    );
+    addTearDown(container.dispose);
+    var settings = container.read(actionSettingsProvider);
+    for (final entry in sizes.entries) {
+      final action = builtInActions.firstWhere(
+        (action) => action.id == entry.key,
+      );
+      tiles.add(
+        TileConfiguration(
+          id: action.tileId,
+          order: tiles.length,
+          isVisible: true,
+        ),
+      );
+      settings = settings.changed('size:${entry.key}', entry.value.name);
+    }
+    await container.read(actionSettingsProvider.notifier).save(settings);
+    addTearDown(() => tester.pumpWidget(const SizedBox.shrink()));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          locale: const Locale('zh'),
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(
+            body: SizedBox(
+              width: 392,
+              child: SingleChildScrollView(child: TilesWidget()),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 450));
+    return container;
+  }
+
+  testWidgets('should_keep_medium_card_height_when_entering_edit_mode', (
+    tester,
+  ) async {
+    await showGrid(tester, {'bus': ActionSize.row});
+    final card = find.byType(CampusServiceTile);
+    final normal = tester.getSize(card);
+    await tester.tap(find.text('编辑'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(tester.getSize(card), normal);
+  });
+
+  testWidgets('should_show_short_names_only_on_compact_cards_or_overflow', (
+    tester,
+  ) async {
+    final container = await showGrid(tester, {
+      'tools': ActionSize.small,
+      'map': ActionSize.small,
+    });
+    expect(find.text('工具箱'), findsOneWidget);
+    expect(find.text('校园地图'), findsOneWidget);
+    await container
+        .read(actionSettingsProvider.notifier)
+        .save(
+          container.read(actionSettingsProvider).changed('size:tools', 'row'),
+        );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('校园工具箱'), findsOneWidget);
+  });
+
+  testWidgets(
+    'should_fill_empty_top_right_when_dragging_square_past_wide_card',
+    (tester) async {
+      final container = await showGrid(tester, {
+        'payment': ActionSize.square,
+        'electricity': ActionSize.wide,
+        'bus': ActionSize.square,
+      });
+      await tester.tap(find.text('编辑'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      final first = tester.getRect(find.byKey(const ValueKey('payment')));
+      final target = first.center + Offset(first.width + 16, 0);
+      final bus = find.byKey(const ValueKey('bus'));
+      final drag = await tester.startGesture(
+        tester.getTopLeft(bus) + const Offset(70, 50),
+      );
+      await tester.pump(const Duration(milliseconds: 650));
+      await drag.moveTo(target);
+      await tester.pump();
+      await drag.up();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(tester.getCenter(bus), target);
+      expect(
+        container
+            .read(tileEditControllerProvider.notifier)
+            .visibleTiles
+            .map((tile) => tile.id),
+        ['饭卡', '校车', '电费'],
+      );
+    },
+  );
 
   testWidgets('should_save_supported_size_when_dragging_a_tile_handle', (
     tester,

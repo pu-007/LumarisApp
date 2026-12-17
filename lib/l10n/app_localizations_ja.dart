@@ -9,6 +9,21 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get warehouseShortTitle => '取込元';
+
+  @override
+  String get styleShortTitle => 'スタイル';
+
+  @override
+  String get licenseShortTitle => 'ライセンス';
+
+  @override
+  String get seatShortTitle => '席予約';
+
+  @override
+  String get toolboxShortTitle => 'ツール';
+
+  @override
   String get reservationBrowserHint =>
       '予約ページはピンチで拡大できます。初回は再ログインが必要な場合があります。右上のコンパスでブラウザに切り替えます。';
 

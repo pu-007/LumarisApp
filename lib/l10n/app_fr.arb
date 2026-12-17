@@ -1,4 +1,9 @@
 {
+  "warehouseShortTitle": "Dépôt",
+  "styleShortTitle": "Style",
+  "licenseShortTitle": "Licences",
+  "seatShortTitle": "Places",
+  "toolboxShortTitle": "Outils",
   "reservationBrowserHint": "Pincez pour zoomer sur la page de réservation. Une nouvelle connexion peut être nécessaire. Touchez la boussole en haut à droite pour ouvrir le navigateur.",
   "hideFromRecents": "Masquer dans les apps récentes",
   "hideFromRecentsHint": "Évitez de fermer Lumaris par erreur. Rouvrez l’app depuis l’accueil. Android peut toujours arrêter l’activité en arrière-plan.",

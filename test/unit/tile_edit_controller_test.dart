@@ -15,6 +15,7 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     await PrefsService.init();
+    await PrefsService.instance.clear();
     container = ProviderContainer(
       overrides: [
         tileConfigurationReaderProvider.overrideWithValue(
@@ -38,16 +39,39 @@ void main() {
 
   group('TileEditController', () {
     test(
-      'should_fill_the_original_gap_once_when_school_tools_arrive',
+      'should_migrate_previous_defaults_once_when_school_tools_arrive',
       () async {
         var links = <CategoryModel>[];
+        final seat = schoolActionId('XAUAT', 'library');
+        final academic = schoolActionId('XAUAT', 'edu');
+        var saved = TileConfigurationList.defaultConfig();
+        saved = saved.copyWith(
+          configurations: [
+            ...saved.configurations,
+            TileConfiguration(id: seat, order: 3, isVisible: true),
+            TileConfiguration(id: academic, order: 4, isVisible: true),
+            const TileConfiguration(
+              id: 'payment.qrcode',
+              order: 5,
+              isVisible: true,
+            ),
+          ],
+        );
         final scope = ProviderContainer(
-          overrides: [schoolLinksProvider.overrideWith((ref) async => links)],
+          overrides: [
+            schoolLinksProvider.overrideWith((ref) async => links),
+            tileConfigurationReaderProvider.overrideWithValue(
+              () async => saved,
+            ),
+            tileConfigurationWriterProvider.overrideWithValue(
+              (value) async => saved = value,
+            ),
+          ],
         );
         addTearDown(scope.dispose);
         final store = scope.read(tileEditControllerProvider.notifier);
         await waitForLoad();
-        expect(store.visibleTiles, hasLength(3));
+        expect(store.visibleTiles, hasLength(6));
         links = const [
           CategoryModel(
             key: 'campus',
@@ -71,14 +95,13 @@ void main() {
           ),
         ];
         await scope.refresh(schoolLinksProvider.future);
-        final seat = schoolActionId('XAUAT', 'library');
         expect(store.visibleTiles.map((tile) => tile.id), [
-          '电费',
-          '校车',
           '饭卡',
+          '校车',
+          '电费',
+          'tools',
+          'map',
           seat,
-          schoolActionId('XAUAT', 'edu'),
-          'payment.qrcode',
         ]);
         await store.toggleVisibility(seat);
         await scope.refresh(schoolLinksProvider.future);
@@ -88,15 +111,61 @@ void main() {
       },
     );
 
+    test(
+      'should_append_reservation_when_directory_arrives_after_five_defaults',
+      () async {
+        var links = <CategoryModel>[];
+        final scope = ProviderContainer(
+          overrides: [schoolLinksProvider.overrideWith((ref) async => links)],
+        );
+        addTearDown(scope.dispose);
+        final store = scope.read(tileEditControllerProvider.notifier);
+        await waitForLoad();
+        expect(store.visibleTiles, hasLength(5));
+        links = const [
+          CategoryModel(
+            key: 'campus',
+            name: '校园',
+            icon: '',
+            index: 0,
+            links: [
+              LinkModel(
+                key: 'seat',
+                name: '图书馆座位预约',
+                url: 'https://libspace.xauat.edu.cn/h5/',
+                index: 0,
+              ),
+            ],
+          ),
+        ];
+        await scope.refresh(schoolLinksProvider.future);
+        await scope.refresh(schoolLinksProvider.future);
+        expect(store.visibleTiles.map((tile) => tile.id), [
+          '饭卡',
+          '校车',
+          '电费',
+          'tools',
+          'map',
+          schoolActionId('XAUAT', 'seat'),
+        ]);
+      },
+    );
+
     test('should_initialize_with_default_configuration', () async {
       final store = controller();
       await waitForLoad();
       final state = container.read(tileEditControllerProvider);
 
       expect(state.isEditMode, false);
-      expect(state.config.configurations.length, 3);
+      expect(state.config.configurations.length, 5);
       expect(state.isLoading, false);
-      expect(store.visibleTiles, hasLength(3));
+      expect(store.visibleTiles.map((tile) => tile.id), [
+        '饭卡',
+        '校车',
+        '电费',
+        'tools',
+        'map',
+      ]);
     });
 
     test('should_toggle_edit_mode_on_and_off', () async {
@@ -117,25 +186,25 @@ void main() {
       await waitForLoad();
 
       final initialOrder = store.visibleTiles.map((t) => t.id).toList();
-      expect(initialOrder[0], '电费');
+      expect(initialOrder[0], '饭卡');
 
-      await store.reorderTile('电费', 0, 2);
+      await store.reorderTile('饭卡', 0, 2);
 
       final newOrder = store.visibleTiles.map((t) => t.id).toList();
       expect(newOrder[0], '校车');
-      expect(newOrder[2], '电费');
+      expect(newOrder[2], '饭卡');
     });
 
     test('should_toggle_tile_visibility', () async {
       final store = controller();
       await waitForLoad();
 
-      expect(store.visibleTiles.length, 3);
+      expect(store.visibleTiles.length, 5);
       expect(store.isTileVisible('电费'), true);
 
       await store.toggleVisibility('电费');
 
-      expect(store.visibleTiles.length, 2);
+      expect(store.visibleTiles.length, 4);
       expect(store.isTileVisible('电费'), false);
     });
 
@@ -174,7 +243,7 @@ void main() {
 
       final visible = store.visibleTiles;
 
-      expect(visible.length, 3);
+      expect(visible.length, 5);
       expect(visible.every((t) => t.isVisible), true);
     });
 
@@ -184,7 +253,7 @@ void main() {
 
       final all = store.allTiles;
 
-      expect(all.length, 3);
+      expect(all.length, 5);
     });
 
     test('should_check_if_tile_is_visible', () async {

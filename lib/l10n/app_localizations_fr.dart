@@ -9,6 +9,21 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get warehouseShortTitle => 'Dépôt';
+
+  @override
+  String get styleShortTitle => 'Style';
+
+  @override
+  String get licenseShortTitle => 'Licences';
+
+  @override
+  String get seatShortTitle => 'Places';
+
+  @override
+  String get toolboxShortTitle => 'Outils';
+
+  @override
   String get reservationBrowserHint =>
       'Pincez pour zoomer sur la page de réservation. Une nouvelle connexion peut être nécessaire. Touchez la boussole en haut à droite pour ouvrir le navigateur.';
 

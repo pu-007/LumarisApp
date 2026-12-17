@@ -42,11 +42,14 @@ class CampusServiceTile extends StatelessWidget {
         onPressed: onTap,
         child: isLoading
             ? Center(
-                child: LoadingStateView(
-                  title: content,
-                  subtitle: '',
-                  compact: true,
-                  padding: const EdgeInsets.all(16),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: LoadingStateView(
+                    title: content,
+                    subtitle: '',
+                    compact: true,
+                    padding: const EdgeInsets.all(12),
+                  ),
                 ),
               )
             : LayoutBuilder(

@@ -1,4 +1,9 @@
 {
+  "warehouseShortTitle": "Адаптеры",
+  "styleShortTitle": "Стиль",
+  "licenseShortTitle": "Лицензии",
+  "seatShortTitle": "Места",
+  "toolboxShortTitle": "Сервисы",
   "reservationBrowserHint": "Меняйте масштаб страницы бронирования двумя пальцами. Может потребоваться повторный вход. Нажмите на компас вверху справа для перехода в браузер.",
   "hideFromRecents": "Скрыть из недавних",
   "hideFromRecentsHint": "Защищает от случайного смахивания. Открывайте с главного экрана. Android всё ещё может остановить работу в фоне.",

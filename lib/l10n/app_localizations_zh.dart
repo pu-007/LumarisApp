@@ -9,6 +9,21 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get warehouseShortTitle => '仓库导入';
+
+  @override
+  String get styleShortTitle => '个性化';
+
+  @override
+  String get licenseShortTitle => '许可证';
+
+  @override
+  String get seatShortTitle => '预座';
+
+  @override
+  String get toolboxShortTitle => '工具箱';
+
+  @override
   String get reservationBrowserHint => '预约页支持双指缩放，首次使用可能需要重新登录。点右上角指南针可切换到浏览器。';
 
   @override
@@ -2894,6 +2909,21 @@ class AppLocalizationsZh extends AppLocalizations {
 /// The translations for Chinese, using the Han script (`zh_Hant`).
 class AppLocalizationsZhHant extends AppLocalizationsZh {
   AppLocalizationsZhHant() : super('zh_Hant');
+
+  @override
+  String get warehouseShortTitle => '倉庫匯入';
+
+  @override
+  String get styleShortTitle => '個人化';
+
+  @override
+  String get licenseShortTitle => '授權條款';
+
+  @override
+  String get seatShortTitle => '預座';
+
+  @override
+  String get toolboxShortTitle => '工具箱';
 
   @override
   String get reservationBrowserHint =>

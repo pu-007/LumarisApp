@@ -177,7 +177,12 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final rects = packActions(sizes, constraints.maxWidth);
+                final gaps = <(Rect, int)>[];
+                final rects = packActions(
+                  sizes,
+                  constraints.maxWidth,
+                  gaps: edit.isEditMode ? gaps : null,
+                );
                 return SizedBox(
                   width: constraints.maxWidth,
                   height: rects
@@ -188,6 +193,43 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
                   child: Stack(
                     clipBehavior: Clip.none,
                     children: [
+                      for (final (gap, before) in gaps)
+                        Positioned.fromRect(
+                          rect: gap,
+                          child: DragTarget<String>(
+                            onAcceptWithDetails: (details) {
+                              final from = all.indexWhere(
+                                (tile) => tile.id == details.data,
+                              );
+                              if (from < 0) return;
+                              final insertion = before == visible.length
+                                  ? all.length
+                                  : all.indexWhere(
+                                      (tile) =>
+                                          tile.id == visible[before].tileId,
+                                    );
+                              final to = from < insertion
+                                  ? insertion - 1
+                                  : insertion;
+                              if (from != to) {
+                                _tileEditController.reorderTile(
+                                  details.data,
+                                  from,
+                                  to,
+                                );
+                              }
+                            },
+                            builder: (context, candidates, rejected) =>
+                                DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: context.mc.colors.primary.withValues(
+                                      alpha: candidates.isEmpty ? 0 : .12,
+                                    ),
+                                    borderRadius: McRadii.tileBorder,
+                                  ),
+                                ),
+                          ),
+                        ),
                       for (final (index, action) in visible.indexed)
                         AnimatedPositioned.fromRect(
                           duration: McMotion.reduceMotionOf(context)
@@ -309,18 +351,35 @@ ActionSize nearestActionSize(
   return best;
 }
 
-List<Rect> packActions(List<ActionSize> sizes, double width) {
+List<Rect> packActions(
+  List<ActionSize> sizes,
+  double width, {
+  List<(Rect, int)>? gaps,
+}) {
   final columns = _columns(width);
   final gap = _gap(width);
   final step = (width + gap) / columns;
   final used = <int>{};
   final result = <Rect>[];
   int cursor = 0;
+  void skipCell() {
+    if (gaps != null && !used.contains(cursor)) {
+      final cell = Rect.fromLTWH(
+        cursor % columns * step,
+        cursor ~/ columns * step,
+        step,
+        step,
+      );
+      gaps.add((cell, result.length));
+    }
+    cursor++;
+  }
+
   for (final size in sizes) {
     final span = size.columns.clamp(1, columns);
     while (cursor % columns + span > columns ||
         List.generate(span, (offset) => cursor + offset).any(used.contains)) {
-      cursor++;
+      skipCell();
     }
     result.add(
       Rect.fromLTWH(
@@ -336,6 +395,16 @@ List<Rect> packActions(List<ActionSize> sizes, double width) {
       }
     }
     cursor += span;
+  }
+  if (gaps != null && used.isNotEmpty) {
+    final end =
+        (used.reduce((first, second) => first > second ? first : second) ~/
+                columns +
+            1) *
+        columns;
+    while (cursor < end) {
+      skipCell();
+    }
   }
   return result;
 }
@@ -357,9 +426,28 @@ class _ActionCard extends ConsumerWidget {
       }
     }
     final text = context.l10n;
-    String title = size == ActionSize.small
-        ? (action.shortTitle ?? action.title)(text)
-        : action.title(text);
+    String title = action.title(text);
+    final shortTitle = action.shortTitle?.call(text);
+    final labelWidth = size == ActionSize.row ? 102.0 : size.columns * 62.0;
+    const labelStyle = TextStyle(fontSize: 14, fontWeight: FontWeight.w500);
+    if (shortTitle != null &&
+        shortTitle.characters.length < title.characters.length) {
+      if (size == ActionSize.small || size == ActionSize.square) {
+        title = shortTitle;
+      } else {
+        final painter = TextPainter(
+          text: TextSpan(
+            text: title,
+            style: DefaultTextStyle.of(context).style.merge(labelStyle),
+          ),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          maxLines: size.rows,
+        )..layout(maxWidth: labelWidth);
+        if (painter.didExceedMaxLines) title = shortTitle;
+        painter.dispose();
+      }
+    }
     if (size == ActionSize.wide && action.id == 'schedule') {
       ref.watch(scheduleStoreProvider);
       final courses = ref
@@ -399,16 +487,16 @@ class _ActionCard extends ConsumerWidget {
                   ),
               SizedBox(height: 5, width: size == ActionSize.row ? 8 : 0),
               SizedBox(
-                width: size == ActionSize.row ? 102 : size.columns * 62.0,
+                width: labelWidth,
                 child: Text(
                   title,
+                  semanticsLabel: shortTitle == title
+                      ? action.title(text)
+                      : null,
                   textAlign: TextAlign.center,
                   maxLines: size.rows,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: labelStyle,
                 ),
               ),
             ],

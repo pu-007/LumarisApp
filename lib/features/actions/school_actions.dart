@@ -25,6 +25,33 @@ bool isSeatReservation(Uri? uri) =>
     uri.host == 'libspace.xauat.edu.cn' &&
     uri.port == 443;
 
+const _campusShortTitles = {
+  '本科生教务系统': '本教务',
+  '研究生教务系统': '研教务',
+  '图书馆书籍查阅': '查书',
+  '校园网入口': '校园网',
+  '青年大学习': '大学习',
+  '体育馆预约': '约场馆',
+  '实验室开放平台': '实验室',
+  '校车时刻查询': '校车时刻',
+  '慕课MOOC': '慕课',
+  '建大网站导航': '网站导航',
+  '常用服务导航': '服务导航',
+  'Markdown工具': 'MD工具',
+  '新生代培养计划': '新生代',
+  'AI API服务平台': 'AI API',
+  '社团 OJ': '社团OJ',
+  'Club App Store': '应用商店',
+  'iOS 凌烟阁': '凌烟阁',
+  '增值税发票查验': '发票查验',
+  'PTA训练平台': 'PTA',
+  '缺失的计算机课': '缺失的课',
+  '仙建世界皮肤站': '皮肤站',
+  '在线瓦作博物馆': '瓦作馆',
+  '应用图标生成': '图标生成',
+  'NoName Blog': 'NoName',
+};
+
 List<AppAction> schoolActions(
   String school,
   Iterable<CategoryModel> categories,
@@ -51,6 +78,7 @@ List<AppAction> schoolActions(
         link.key.toLowerCase().contains('seat');
     final emoji = link.icon?.trim();
     final campus = school.toUpperCase() == School.defaultCode;
+    final alias = campus ? _campusShortTitles[link.name.trim()] : null;
     final reservation = campus && isSeatReservation(uri);
     final academic =
         campus &&
@@ -59,7 +87,7 @@ List<AppAction> schoolActions(
       id,
       (_) => link.name,
       reservation
-          ? CupertinoIcons.bookmark_fill
+          ? CupertinoIcons.book_circle_fill
           : academic
           ? CupertinoIcons.book_fill
           : library || seats
@@ -72,7 +100,13 @@ List<AppAction> schoolActions(
           ? 75
           : 10,
       initialSize: reservation ? ActionSize.row : null,
-      shortTitle: academic ? (text) => text.academicSystem : null,
+      shortTitle: reservation
+          ? (text) => text.seatShortTitle
+          : alias != null
+          ? (_) => alias
+          : academic
+          ? (text) => text.academicSystem
+          : null,
       emoji: emoji != null && emoji.length <= 32 && emoji.characters.length == 1
           ? emoji
           : null,

@@ -9,6 +9,21 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get warehouseShortTitle => 'Adapter';
+
+  @override
+  String get styleShortTitle => 'Stil';
+
+  @override
+  String get licenseShortTitle => 'Lizenzen';
+
+  @override
+  String get seatShortTitle => 'Plätze';
+
+  @override
+  String get toolboxShortTitle => 'Tools';
+
+  @override
   String get reservationBrowserHint =>
       'Mit zwei Fingern zoomen. Eventuell ist eine erneute Anmeldung erforderlich. Über den Kompass oben rechts zum Browser wechseln.';
 

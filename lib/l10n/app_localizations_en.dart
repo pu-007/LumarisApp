@@ -9,6 +9,21 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get warehouseShortTitle => 'Adapters';
+
+  @override
+  String get styleShortTitle => 'Style';
+
+  @override
+  String get licenseShortTitle => 'Licenses';
+
+  @override
+  String get seatShortTitle => 'Seats';
+
+  @override
+  String get toolboxShortTitle => 'Toolbox';
+
+  @override
   String get reservationBrowserHint =>
       'Pinch to zoom on the booking page. You may need to sign in again. Tap the compass at the top right to switch to your browser.';
 

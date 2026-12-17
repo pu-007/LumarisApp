@@ -109,6 +109,36 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
+  /// 课表适配仓库导入简称
+  ///
+  /// In zh, this message translates to:
+  /// **'仓库导入'**
+  String get warehouseShortTitle;
+
+  /// 课表个性化配置简称
+  ///
+  /// In zh, this message translates to:
+  /// **'个性化'**
+  String get styleShortTitle;
+
+  /// 开源许可证简称
+  ///
+  /// In zh, this message translates to:
+  /// **'许可证'**
+  String get licenseShortTitle;
+
+  /// 首页紧凑卡片上的图书馆座位预约简称
+  ///
+  /// In zh, this message translates to:
+  /// **'预座'**
+  String get seatShortTitle;
+
+  /// 首页紧凑卡片上的校园工具箱简称
+  ///
+  /// In zh, this message translates to:
+  /// **'工具箱'**
+  String get toolboxShortTitle;
+
   /// 图书馆预约页缩放与浏览器登录说明
   ///
   /// In zh, this message translates to:
