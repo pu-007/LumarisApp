@@ -9,6 +9,12 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get hideFromRecents => '在最近任务中隐藏';
+
+  @override
+  String get hideFromRecentsHint => '隐藏光序卡片，避免误划。仍可从桌面打开，系统仍可能停止后台运行。';
+
+  @override
   String get helpShortcuts =>
       '在「设置与关于 → 快捷功能」选择首页卡片。点首页的「编辑」，长按卡片排序，拖动右下角调整大小。';
 
@@ -2885,6 +2891,12 @@ class AppLocalizationsZh extends AppLocalizations {
 /// The translations for Chinese, using the Han script (`zh_Hant`).
 class AppLocalizationsZhHant extends AppLocalizationsZh {
   AppLocalizationsZhHant() : super('zh_Hant');
+
+  @override
+  String get hideFromRecents => '在最近使用的應用程式中隱藏';
+
+  @override
+  String get hideFromRecentsHint => '隱藏光序卡片，避免誤滑。仍可從桌面開啟，系統仍可能停止背景執行。';
 
   @override
   String get helpShortcuts => '在「設定與關於 → 快捷功能」選擇首頁卡片。點首頁的「編輯」，長按排序，拖動右下角調整大小。';

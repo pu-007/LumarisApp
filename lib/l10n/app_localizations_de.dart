@@ -9,6 +9,13 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get hideFromRecents => 'In der App-Übersicht ausblenden';
+
+  @override
+  String get hideFromRecentsHint =>
+      'Verhindert versehentliches Wegwischen. Über den Startbildschirm erneut öffnen. Android kann die App im Hintergrund weiterhin beenden.';
+
+  @override
   String get helpShortcuts =>
       'Karten unter Einstellungen → Kurzbefehle wählen. Auf der Startseite auf Bearbeiten tippen, zum Verschieben gedrückt halten und zum Skalieren die rechte untere Ecke ziehen.';
 

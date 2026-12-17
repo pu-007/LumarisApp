@@ -9,6 +9,13 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get hideFromRecents => 'Скрыть из недавних';
+
+  @override
+  String get hideFromRecentsHint =>
+      'Защищает от случайного смахивания. Открывайте с главного экрана. Android всё ещё может остановить работу в фоне.';
+
+  @override
   String get helpShortcuts =>
       'Выберите карточки в настройках быстрых действий. На главной нажмите «Изменить», удерживайте карточку для перемещения или потяните за правый нижний угол для изменения размера.';
 

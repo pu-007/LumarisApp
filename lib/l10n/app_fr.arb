@@ -1,4 +1,6 @@
 {
+  "hideFromRecents": "Masquer dans les apps récentes",
+  "hideFromRecentsHint": "Évitez de fermer Lumaris par erreur. Rouvrez l’app depuis l’accueil. Android peut toujours arrêter l’activité en arrière-plan.",
   "helpShortcuts": "Choisissez les cartes dans Réglages → Raccourcis. Sur l’accueil, touchez Modifier, maintenez une carte pour la déplacer ou faites glisser son coin inférieur droit pour la redimensionner.",
   "helpAndroidShortcuts": "Maintenez une carte pour l’épingler. Gérez le menu de l’app, les réglages rapides et l’accès externe dans Raccourcis.",
   "actionIcon": "Icône du raccourci",

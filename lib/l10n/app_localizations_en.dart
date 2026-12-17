@@ -9,6 +9,13 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get hideFromRecents => 'Hide from Recents';
+
+  @override
+  String get hideFromRecentsHint =>
+      'Avoid swiping Lumaris away. Reopen it from the home screen. Android may still stop background activity.';
+
+  @override
   String get helpShortcuts =>
       'Choose cards in Settings → Shortcuts. Tap Edit on Home, hold a card to reorder it or drag its bottom-right corner to resize.';
 

@@ -109,6 +109,18 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
+  /// 隐藏 Android 最近任务卡片
+  ///
+  /// In zh, this message translates to:
+  /// **'在最近任务中隐藏'**
+  String get hideFromRecents;
+
+  /// 隐藏最近任务卡片的作用和限制
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏光序卡片，避免误划。仍可从桌面打开，系统仍可能停止后台运行。'**
+  String get hideFromRecentsHint;
+
   /// 首页快捷功能使用说明
   ///
   /// In zh, this message translates to:

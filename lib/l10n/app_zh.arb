@@ -1,4 +1,8 @@
 {
+  "hideFromRecents": "在最近任务中隐藏",
+  "@hideFromRecents": {"description":"隐藏 Android 最近任务卡片"},
+  "hideFromRecentsHint": "隐藏光序卡片，避免误划。仍可从桌面打开，系统仍可能停止后台运行。",
+  "@hideFromRecentsHint": {"description":"隐藏最近任务卡片的作用和限制"},
   "helpShortcuts": "在「设置与关于 → 快捷功能」选择首页卡片。点首页的「编辑」，长按卡片排序，拖动右下角调整大小。",
   "@helpShortcuts": {"description":"首页快捷功能使用说明"},
   "helpAndroidShortcuts": "长按首页卡片可添加到桌面。应用长按菜单、控制中心磁贴和外部调用权限可在快捷功能中分别设置。",

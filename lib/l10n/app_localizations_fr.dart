@@ -9,6 +9,13 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get hideFromRecents => 'Masquer dans les apps récentes';
+
+  @override
+  String get hideFromRecentsHint =>
+      'Évitez de fermer Lumaris par erreur. Rouvrez l’app depuis l’accueil. Android peut toujours arrêter l’activité en arrière-plan.';
+
+  @override
   String get helpShortcuts =>
       'Choisissez les cartes dans Réglages → Raccourcis. Sur l’accueil, touchez Modifier, maintenez une carte pour la déplacer ou faites glisser son coin inférieur droit pour la redimensionner.';
 

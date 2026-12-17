@@ -1,4 +1,6 @@
 {
+  "hideFromRecents": "In der App-Übersicht ausblenden",
+  "hideFromRecentsHint": "Verhindert versehentliches Wegwischen. Über den Startbildschirm erneut öffnen. Android kann die App im Hintergrund weiterhin beenden.",
   "helpShortcuts": "Karten unter Einstellungen → Kurzbefehle wählen. Auf der Startseite auf Bearbeiten tippen, zum Verschieben gedrückt halten und zum Skalieren die rechte untere Ecke ziehen.",
   "helpAndroidShortcuts": "Karte zum Anheften gedrückt halten. App-Menü, Schnelleinstellungen und externe Zugriffe unter Kurzbefehle verwalten.",
   "actionIcon": "Verknüpfungssymbol",
