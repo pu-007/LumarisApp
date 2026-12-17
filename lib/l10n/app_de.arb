@@ -1,4 +1,6 @@
 {
+  "helpShortcuts": "Karten unter Einstellungen → Kurzbefehle wählen. Auf der Startseite auf Bearbeiten tippen, zum Verschieben gedrückt halten und zum Skalieren die rechte untere Ecke ziehen.",
+  "helpAndroidShortcuts": "Karte zum Anheften gedrückt halten. App-Menü, Schnelleinstellungen und externe Zugriffe unter Kurzbefehle verwalten.",
   "actionIcon": "Verknüpfungssymbol",
   "actionEmojiHint": "Ein Emoji eingeben",
   "actionBrowser": "Im integrierten Browser öffnen",

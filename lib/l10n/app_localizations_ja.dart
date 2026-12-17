@@ -9,6 +9,14 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get helpShortcuts =>
+      '設定 → ショートカットでカードを選びます。ホームの「編集」をタップし、長押しで並べ替え、右下をドラッグしてサイズを変更できます。';
+
+  @override
+  String get helpAndroidShortcuts =>
+      'カードを長押ししてホーム画面に追加できます。長押しメニュー、クイック設定タイル、外部アクセスはショートカットで管理します。';
+
+  @override
   String get actionIcon => 'ショートカットアイコン';
 
   @override

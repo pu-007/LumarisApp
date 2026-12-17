@@ -9,6 +9,14 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get helpShortcuts =>
+      '在「设置与关于 → 快捷功能」选择首页卡片。点首页的「编辑」，长按卡片排序，拖动右下角调整大小。';
+
+  @override
+  String get helpAndroidShortcuts =>
+      '长按首页卡片可添加到桌面。应用长按菜单、控制中心磁贴和外部调用权限可在快捷功能中分别设置。';
+
+  @override
   String get actionIcon => '快捷图标';
 
   @override
@@ -2877,6 +2885,13 @@ class AppLocalizationsZh extends AppLocalizations {
 /// The translations for Chinese, using the Han script (`zh_Hant`).
 class AppLocalizationsZhHant extends AppLocalizationsZh {
   AppLocalizationsZhHant() : super('zh_Hant');
+
+  @override
+  String get helpShortcuts => '在「設定與關於 → 快捷功能」選擇首頁卡片。點首頁的「編輯」，長按排序，拖動右下角調整大小。';
+
+  @override
+  String get helpAndroidShortcuts =>
+      '長按卡片可加到桌面。應用程式長按選單、控制中心磁貼和外部呼叫權限可在快捷功能中設定。';
 
   @override
   String get actionIcon => '捷徑圖示';

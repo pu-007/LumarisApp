@@ -9,6 +9,14 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get helpShortcuts =>
+      'Choose cards in Settings → Shortcuts. Tap Edit on Home, hold a card to reorder it or drag its bottom-right corner to resize.';
+
+  @override
+  String get helpAndroidShortcuts =>
+      'Hold a card to pin it to the home screen. Manage app shortcuts, Quick Settings tiles and external access in Shortcuts.';
+
+  @override
   String get actionIcon => 'Shortcut icon';
 
   @override

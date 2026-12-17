@@ -109,6 +109,18 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
+  /// 首页快捷功能使用说明
+  ///
+  /// In zh, this message translates to:
+  /// **'在「设置与关于 → 快捷功能」选择首页卡片。点首页的「编辑」，长按卡片排序，拖动右下角调整大小。'**
+  String get helpShortcuts;
+
+  /// Android 快捷入口说明
+  ///
+  /// In zh, this message translates to:
+  /// **'长按首页卡片可添加到桌面。应用长按菜单、控制中心磁贴和外部调用权限可在快捷功能中分别设置。'**
+  String get helpAndroidShortcuts;
+
   /// 快捷图标
   ///
   /// In zh, this message translates to:

@@ -9,6 +9,14 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get helpShortcuts =>
+      'Выберите карточки в настройках быстрых действий. На главной нажмите «Изменить», удерживайте карточку для перемещения или потяните за правый нижний угол для изменения размера.';
+
+  @override
+  String get helpAndroidShortcuts =>
+      'Удерживайте карточку, чтобы закрепить её. Меню приложения, плитки быстрых настроек и внешний доступ настраиваются в быстрых действиях.';
+
+  @override
   String get actionIcon => 'Значок ярлыка';
 
   @override

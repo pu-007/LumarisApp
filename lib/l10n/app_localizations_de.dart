@@ -9,6 +9,14 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get helpShortcuts =>
+      'Karten unter Einstellungen → Kurzbefehle wählen. Auf der Startseite auf Bearbeiten tippen, zum Verschieben gedrückt halten und zum Skalieren die rechte untere Ecke ziehen.';
+
+  @override
+  String get helpAndroidShortcuts =>
+      'Karte zum Anheften gedrückt halten. App-Menü, Schnelleinstellungen und externe Zugriffe unter Kurzbefehle verwalten.';
+
+  @override
   String get actionIcon => 'Verknüpfungssymbol';
 
   @override

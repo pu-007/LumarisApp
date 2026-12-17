@@ -1,4 +1,8 @@
 {
+  "helpShortcuts": "在「设置与关于 → 快捷功能」选择首页卡片。点首页的「编辑」，长按卡片排序，拖动右下角调整大小。",
+  "@helpShortcuts": {"description":"首页快捷功能使用说明"},
+  "helpAndroidShortcuts": "长按首页卡片可添加到桌面。应用长按菜单、控制中心磁贴和外部调用权限可在快捷功能中分别设置。",
+  "@helpAndroidShortcuts": {"description":"Android 快捷入口说明"},
   "actionIcon": "快捷图标",
   "@actionIcon": {"description":"快捷图标"},
   "actionEmojiHint": "请输入一个 Emoji",

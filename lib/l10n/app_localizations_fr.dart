@@ -9,6 +9,14 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get helpShortcuts =>
+      'Choisissez les cartes dans Réglages → Raccourcis. Sur l’accueil, touchez Modifier, maintenez une carte pour la déplacer ou faites glisser son coin inférieur droit pour la redimensionner.';
+
+  @override
+  String get helpAndroidShortcuts =>
+      'Maintenez une carte pour l’épingler. Gérez le menu de l’app, les réglages rapides et l’accès externe dans Raccourcis.';
+
+  @override
   String get actionIcon => 'Icône du raccourci';
 
   @override

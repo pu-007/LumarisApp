@@ -9,6 +9,14 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get helpShortcuts =>
+      '설정 → 바로가기에서 카드를 선택하세요. 홈에서 편집을 누르고 카드를 길게 눌러 정렬하거나 오른쪽 아래를 드래그해 크기를 조절하세요.';
+
+  @override
+  String get helpAndroidShortcuts =>
+      '카드를 길게 눌러 홈 화면에 추가하세요. 앱 메뉴, 빠른 설정 타일과 외부 접근은 바로가기에서 관리하세요.';
+
+  @override
   String get actionIcon => '바로가기 아이콘';
 
   @override

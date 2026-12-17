@@ -1,4 +1,6 @@
 {
+  "helpShortcuts": "在「設定與關於 → 快捷功能」選擇首頁卡片。點首頁的「編輯」，長按排序，拖動右下角調整大小。",
+  "helpAndroidShortcuts": "長按卡片可加到桌面。應用程式長按選單、控制中心磁貼和外部呼叫權限可在快捷功能中設定。",
   "actionIcon": "捷徑圖示",
   "actionEmojiHint": "請輸入一個 Emoji",
   "actionBrowser": "使用應用程式內瀏覽器開啟",

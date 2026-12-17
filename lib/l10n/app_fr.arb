@@ -1,4 +1,6 @@
 {
+  "helpShortcuts": "Choisissez les cartes dans Réglages → Raccourcis. Sur l’accueil, touchez Modifier, maintenez une carte pour la déplacer ou faites glisser son coin inférieur droit pour la redimensionner.",
+  "helpAndroidShortcuts": "Maintenez une carte pour l’épingler. Gérez le menu de l’app, les réglages rapides et l’accès externe dans Raccourcis.",
   "actionIcon": "Icône du raccourci",
   "actionEmojiHint": "Saisissez un emoji",
   "actionBrowser": "Ouvrir dans le navigateur intégré",

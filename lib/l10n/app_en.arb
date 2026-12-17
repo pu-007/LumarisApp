@@ -1,4 +1,6 @@
 {
+  "helpShortcuts": "Choose cards in Settings → Shortcuts. Tap Edit on Home, hold a card to reorder it or drag its bottom-right corner to resize.",
+  "helpAndroidShortcuts": "Hold a card to pin it to the home screen. Manage app shortcuts, Quick Settings tiles and external access in Shortcuts.",
   "actionIcon": "Shortcut icon",
   "actionEmojiHint": "Enter one emoji",
   "actionBrowser": "Open in the in-app browser",
