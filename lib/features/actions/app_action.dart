@@ -37,6 +37,7 @@ class AppAction {
     this.preferBrowser = false,
     this.weight = 0,
     this.initialSize,
+    this.shortTitle,
     this.sizes = const [ActionSize.small, ActionSize.row, ActionSize.square],
   });
 
@@ -49,6 +50,7 @@ class AppAction {
   final bool preferBrowser;
   final int weight;
   final ActionSize? initialSize;
+  final String Function(AppLocalizations)? shortTitle;
   String get intentAction => 'com.example.ios_club_app.action.OPEN.$id';
   final Feature? feature;
   final String? legacyId;

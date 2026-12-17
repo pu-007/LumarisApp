@@ -23,7 +23,7 @@ class PaymentTile extends ConsumerWidget {
         !payment.isLoading && !hasData && payment.errorMessage.isNotEmpty;
 
     return CampusServiceTile(
-      title: hasData ? l10n.currentBalance : l10n.campusCardBalance,
+      title: l10n.campusCardBalance,
       icon: CupertinoIcons.money_yen_circle_fill,
       accentColor: isLow
           ? colors.danger

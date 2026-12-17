@@ -51,35 +51,56 @@ class CampusServiceTile extends StatelessWidget {
               )
             : LayoutBuilder(
                 builder: (context, constraints) {
-                  if (constraints.maxHeight < 120) {
+                  if (constraints.maxHeight < 120 ||
+                      constraints.maxWidth > constraints.maxHeight * 1.65) {
+                    final diameter = (constraints.maxHeight * .54).clamp(
+                      28.0,
+                      46.0,
+                    );
                     return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
                       child: Row(
                         children: [
-                          Icon(icon, color: accentColor, size: 20),
-                          const SizedBox(width: 8),
+                          _badge(diameter),
+                          const SizedBox(width: 10),
                           Expanded(
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    title,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: colors.secondaryLabel,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: SizedBox(
+                                width: math.max(
+                                  1,
+                                  constraints.maxWidth - diameter - 34,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: colors.secondaryLabel,
+                                      ),
                                     ),
-                                  ),
-                                  Text(
-                                    content,
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      color: contentColor,
+                                    const SizedBox(height: 2),
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment:
+                                          AlignmentDirectional.centerStart,
+                                      child: Text(
+                                        content,
+                                        maxLines: 1,
+                                        style: TextStyle(
+                                          fontSize: isMetric ? 20 : 15,
+                                          fontWeight: FontWeight.w600,
+                                          color: contentColor,
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -100,15 +121,7 @@ class CampusServiceTile extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: accentColor.withValues(alpha: 0.12),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(icon, size: 24, color: accentColor),
-                          ),
+                          _badge(44),
                           Padding(
                             padding: EdgeInsets.zero,
                             child: Column(
@@ -146,4 +159,14 @@ class CampusServiceTile extends StatelessWidget {
       ),
     );
   }
+
+  Widget _badge(double diameter) => Container(
+    width: diameter,
+    height: diameter,
+    decoration: BoxDecoration(
+      color: accentColor.withValues(alpha: 0.12),
+      shape: BoxShape.circle,
+    ),
+    child: Icon(icon, size: diameter * .6, color: accentColor),
+  );
 }

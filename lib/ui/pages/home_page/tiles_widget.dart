@@ -357,7 +357,9 @@ class _ActionCard extends ConsumerWidget {
       }
     }
     final text = context.l10n;
-    String title = action.title(text);
+    String title = size == ActionSize.small
+        ? (action.shortTitle ?? action.title)(text)
+        : action.title(text);
     if (size == ActionSize.wide && action.id == 'schedule') {
       ref.watch(scheduleStoreProvider);
       final courses = ref
@@ -384,7 +386,8 @@ class _ActionCard extends ConsumerWidget {
       child: Center(
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          child: Column(
+          child: Flex(
+            direction: size == ActionSize.row ? Axis.horizontal : Axis.vertical,
             mainAxisSize: MainAxisSize.min,
             children: [
               ref
@@ -392,18 +395,18 @@ class _ActionCard extends ConsumerWidget {
                   .iconWidget(
                     action,
                     color: context.mc.colors.primary,
-                    size: 24,
+                    size: size == ActionSize.small ? 27 : 30,
                   ),
-              const SizedBox(height: 4),
+              SizedBox(height: 5, width: size == ActionSize.row ? 8 : 0),
               SizedBox(
-                width: size.columns * 62.0,
+                width: size == ActionSize.row ? 102 : size.columns * 62.0,
                 child: Text(
                   title,
                   textAlign: TextAlign.center,
                   maxLines: size.rows,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: FontWeight.w500,
                   ),
                 ),

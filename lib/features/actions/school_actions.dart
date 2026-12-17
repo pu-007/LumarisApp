@@ -65,6 +65,7 @@ List<AppAction> schoolActions(
           ? 75
           : 10,
       initialSize: reservation ? ActionSize.row : null,
+      shortTitle: academic ? (text) => text.academicSystem : null,
       emoji: emoji != null && emoji.length <= 32 && emoji.characters.length == 1
           ? emoji
           : null,

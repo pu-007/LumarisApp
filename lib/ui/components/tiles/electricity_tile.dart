@@ -20,7 +20,7 @@ class ElectricityTile extends ConsumerWidget {
     final bool isLow = hasData && electricity.electricity <= 10;
 
     return CampusServiceTile(
-      title: hasData ? l10n.electricityBalance : l10n.electricity,
+      title: l10n.electricity,
       icon: CupertinoIcons.bolt_fill,
       accentColor: isLow
           ? colors.danger
