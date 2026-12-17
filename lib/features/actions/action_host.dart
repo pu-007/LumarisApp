@@ -49,6 +49,12 @@ class _ActionHostState extends ConsumerState<ActionHost> {
     final result = await ref.read(actionExecutorProvider).run(id, source);
     active.remove(id);
     if (!mounted) return;
+    if (active.isEmpty &&
+        (source == ActionSource.external || source == ActionSource.control) &&
+        (result == ActionResult.opened || result == ActionResult.cancelled)) {
+      await channel.invokeMethod<bool>('background');
+      return;
+    }
     if (result != ActionResult.opened && result != ActionResult.cancelled) {
       ScaffoldMessenger.of(
         context,
@@ -71,6 +77,13 @@ class _ActionHostState extends ConsumerState<ActionHost> {
       if (!mounted) return;
       try {
         await channel.invokeMethod('sync', {
+          'slots': [
+            for (final id in settings.slots)
+              if (actions.containsKey(id))
+                {'id': id, 'title': actions[id]!.title(text)}
+              else
+                <String, String>{},
+          ],
           'choices': {
             for (final action in actions.values)
               if (settings.allows(action)) action.id: action.title(text),

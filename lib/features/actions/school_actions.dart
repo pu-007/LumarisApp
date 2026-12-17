@@ -46,7 +46,8 @@ List<AppAction> schoolActions(
 final schoolLinksProvider = FutureProvider<List<CategoryModel>>((ref) async {
   final school = ref.watch(schoolStoreProvider).school?.code;
   final user = ref.watch(userStoreProvider);
-  if (school == null || !user.isLogin) return [];
+  if (school == null) return [];
+  if (!user.isLogin) return cachedSchoolLinks(school);
   var active = true;
   ref.onDispose(() => active = false);
   try {

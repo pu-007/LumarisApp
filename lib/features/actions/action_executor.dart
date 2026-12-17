@@ -37,6 +37,10 @@ class ActionExecutor {
       final router = ref.read(appRouterProvider);
       final settings = ref.read(actionSettingsProvider);
       final external = source == ActionSource.external;
+      if (id.startsWith('tool.') &&
+          !ref.read(actionsProvider).containsKey(id)) {
+        await ref.read(schoolLinksProvider.future);
+      }
       final requested = ref.read(actionsProvider)[id];
       if (requested == null) return ActionResult.unavailable;
       if (external &&
@@ -76,6 +80,9 @@ class ActionExecutor {
       final route = tileQr
           ? '${AppRoutes.paymentQrCode}?from=tile'
           : action.route!;
+      if (source == ActionSource.launcher) {
+        router.go(AppRoutes.home);
+      }
       await router.push<void>(route);
       return ActionResult.opened;
     } catch (error, stack) {

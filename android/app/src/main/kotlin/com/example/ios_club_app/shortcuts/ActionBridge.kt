@@ -50,6 +50,7 @@ class ActionBridge(private val host: MainActivity, engine: FlutterEngine) {
                         pending = null
                     }
                     "sync" -> {
+                        ActionSlot.sync(host, call.argument<List<Map<String, String>>>("slots").orEmpty())
                         val choices = call.argument<Map<String, String>>("choices").orEmpty()
                         val menu = call.argument<Map<String, String>>("menu").orEmpty()
                         prefs.edit().putString("choices", JSONObject(choices).toString()).apply()
@@ -66,6 +67,8 @@ class ActionBridge(private val host: MainActivity, engine: FlutterEngine) {
                     }
                     "pin" -> result.success(Build.VERSION.SDK_INT >= 26 && manager.isRequestPinShortcutSupported &&
                         manager.requestPinShortcut(shortcut(call.argument<String>("id")!!, call.argument<String>("title")!!).build(), null))
+                    "tile" -> result.success(ActionSlot.request(host, call.argument<String>("id")!!.toInt(), call.argument<String>("title")!!))
+                    "background" -> result.success(host.moveTaskToBack(true))
                     else -> result.notImplemented()
                 }
             } catch (error: RuntimeException) {
