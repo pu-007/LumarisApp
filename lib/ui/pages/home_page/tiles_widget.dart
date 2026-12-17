@@ -1,11 +1,19 @@
+import 'package:flutter/services.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show
+        CupertinoActionSheet,
+        CupertinoActionSheetAction,
+        showCupertinoModalPopup;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 
 import '../../../core/extensions/localization_extensions.dart';
+import '../../../core/utils/platform_utils.dart';
 import '../../../features/actions/action_executor.dart';
 import '../../../features/actions/action_settings.dart';
 import '../../../features/actions/app_action.dart';
+import '../../../routes/router.dart';
 import '../../../state/schedule_store.dart';
 import '../../../state/tile_edit_notifier.dart';
 import '../../components/tiles/bus_tile.dart';
@@ -13,6 +21,7 @@ import '../../components/tiles/editable_tile_wrapper.dart';
 import '../../components/tiles/electricity_tile.dart';
 import '../../components/tiles/payment_tile.dart';
 import '../../components/tiles/tile_edit_controls.dart';
+import '../setting_page/action_page.dart';
 
 class TilesWidget extends ConsumerStatefulWidget {
   const TilesWidget({super.key});
@@ -24,6 +33,87 @@ class TilesWidget extends ConsumerStatefulWidget {
 class _TilesWidgetState extends ConsumerState<TilesWidget>
     with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
   late final TileEditNotifier _tileEditController;
+  String? _resizing;
+  Offset _delta = Offset.zero;
+  ActionSize? _preview;
+
+  void _resize(AppAction action, Offset delta, double width) {
+    final initial = ref.read(actionSettingsProvider).size(action);
+    final columns = _columns(width);
+    final step = (width + _gap(width)) / columns;
+    _delta = delta == Offset.zero ? Offset.zero : _delta + delta;
+    final target = nearestActionSize(
+      action.sizes,
+      initial,
+      _delta / step,
+      columns,
+    );
+    if (_preview != null && target != _preview) HapticFeedback.selectionClick();
+    if (target == _preview && _resizing == action.id) return;
+    setState(() {
+      _resizing = action.id;
+      _preview = target;
+    });
+  }
+
+  Future<void> _finishResize([AppAction? action]) async {
+    if (_resizing == null) return;
+    final target = _preview;
+    setState(() {
+      _preview = null;
+      _resizing = null;
+      _delta = Offset.zero;
+    });
+    if (action == null || target == null) return;
+    final current = ref.read(actionSettingsProvider);
+    if (target == current.size(action)) return;
+    try {
+      await ref
+          .read(actionSettingsProvider.notifier)
+          .save(current.changed('size:${action.id}', target.name));
+    } catch (_) {
+      if (mounted) {
+        McFeedback.showMessage(context, message: context.l10n.saveFailedRetry);
+      }
+    }
+  }
+
+  Future<void> _showActions(AppAction action) async {
+    final text = context.l10n;
+    final brightness = context.mc.colors.brightness;
+    final desktop = await showCupertinoModalPopup<bool>(
+      context: context,
+      builder: (popup) => MediaQuery(
+        data: MediaQuery.of(popup).copyWith(platformBrightness: brightness),
+        child: CupertinoActionSheet(
+          title: Text(action.title(text)),
+          actions: [
+            if (PlatformUtils.isAndroid)
+              CupertinoActionSheetAction(
+                onPressed: () => Navigator.pop(popup, true),
+                child: Text(text.addToDesktop),
+              ),
+            CupertinoActionSheetAction(
+              onPressed: () => Navigator.pop(popup, false),
+              child: Text(text.shortcuts),
+            ),
+          ],
+          cancelButton: CupertinoActionSheetAction(
+            onPressed: () => Navigator.pop(popup),
+            child: Text(text.cancel),
+          ),
+        ),
+      ),
+    );
+    if (!mounted || desktop == null) return;
+    if (desktop) {
+      await pinAction(context, action);
+    } else {
+      await AppRouter.push(
+        '${AppRoutes.actions}?section=detail&id=${action.id}',
+      );
+    }
+  }
 
   @override
   bool get wantKeepAlive => true;
@@ -72,7 +162,13 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
         .map((tile) => registry[tile.id])
         .whereType<AppAction>()
         .toList();
-    final sizes = visible.map(settings.size).toList();
+    final sizes = [
+      for (final action in visible)
+        if (edit.isEditMode && action.id == _resizing)
+          _preview!
+        else
+          settings.size(action),
+    ];
     return Column(
       children: [
         const TileEditControls(),
@@ -96,7 +192,11 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
                     clipBehavior: Clip.none,
                     children: [
                       for (final (index, action) in visible.indexed)
-                        Positioned.fromRect(
+                        AnimatedPositioned.fromRect(
+                          duration: McMotion.reduceMotionOf(context)
+                              ? Duration.zero
+                              : const Duration(milliseconds: 155),
+                          curve: Curves.easeOutCubic,
                           key: ValueKey(action.id),
                           rect: rects[index],
                           child: edit.isEditMode
@@ -141,6 +241,14 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
                                             tileId: action.tileId,
                                             index: index,
                                             action: action,
+                                            onResize: (delta) => _resize(
+                                              action,
+                                              delta,
+                                              constraints.maxWidth,
+                                            ),
+                                            onResizeEnd: () =>
+                                                _finishResize(action),
+                                            onResizeCancel: _finishResize,
                                             child: _ActionCard(
                                               action,
                                               sizes[index],
@@ -153,7 +261,11 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
                                   delay: Duration(
                                     milliseconds: 80 * index.clamp(0, 5),
                                   ),
-                                  child: _ActionCard(action, sizes[index]),
+                                  child: GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onLongPress: () => _showActions(action),
+                                    child: _ActionCard(action, sizes[index]),
+                                  ),
                                 ),
                         ),
                     ],
@@ -167,13 +279,42 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
   }
 }
 
+int _columns(double width) => width >= 568
+    ? 6
+    : width < 260
+    ? 2
+    : 4;
+double _gap(double width) => width < 260 ? 8.0 : 16.0;
+
+ActionSize nearestActionSize(
+  List<ActionSize> sizes,
+  ActionSize initial,
+  Offset delta,
+  int columns,
+) {
+  final target =
+      Offset(
+        initial.columns.clamp(1, columns).toDouble(),
+        initial.rows.toDouble(),
+      ) +
+      delta;
+  double distance(ActionSize size) =>
+      (target -
+              Offset(
+                size.columns.clamp(1, columns).toDouble(),
+                size.rows.toDouble(),
+              ))
+          .distanceSquared;
+  var best = initial;
+  for (final size in sizes) {
+    if (distance(size) < distance(best)) best = size;
+  }
+  return best;
+}
+
 List<Rect> packActions(List<ActionSize> sizes, double width) {
-  final columns = width >= 568
-      ? 6
-      : width < 260
-      ? 2
-      : 4;
-  final gap = width < 260 ? 8.0 : 16.0;
+  final columns = _columns(width);
+  final gap = _gap(width);
   final step = (width + gap) / columns;
   final used = <int>{};
   final result = <Rect>[];

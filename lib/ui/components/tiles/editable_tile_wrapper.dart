@@ -22,6 +22,9 @@ class EditableTileWrapper extends ConsumerStatefulWidget {
   final int index;
   final bool isDragging;
   final AppAction? action;
+  final ValueChanged<Offset>? onResize;
+  final VoidCallback? onResizeEnd;
+  final VoidCallback? onResizeCancel;
 
   const EditableTileWrapper({
     super.key,
@@ -30,6 +33,9 @@ class EditableTileWrapper extends ConsumerStatefulWidget {
     required this.index,
     this.isDragging = false,
     this.action,
+    this.onResize,
+    this.onResizeEnd,
+    this.onResizeCancel,
   });
 
   @override
@@ -175,11 +181,35 @@ class _EditableTileWrapperState extends ConsumerState<EditableTileWrapper>
             Positioned(
               right: 0,
               bottom: 0,
-              child: IconButton(
-                padding: EdgeInsets.zero,
-                tooltip: ref.watch(actionSettingsProvider).size(action).label,
-                icon: const Icon(CupertinoIcons.resize, size: 18),
-                onPressed: () => _chooseSize(action),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onPanStart: (_) => widget.onResize?.call(Offset.zero),
+                onPanUpdate: (details) => widget.onResize?.call(details.delta),
+                onPanEnd: (_) => widget.onResizeEnd?.call(),
+                onPanCancel: widget.onResizeCancel,
+                onTap: () => _chooseSize(action),
+                child: Tooltip(
+                  message: ref.watch(actionSettingsProvider).size(action).label,
+                  child: SizedBox.square(
+                    dimension: 38,
+                    child: Center(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: colors.primary,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(5),
+                          child: Icon(
+                            CupertinoIcons.resize,
+                            color: colors.onAccent,
+                            size: 14,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
         ],

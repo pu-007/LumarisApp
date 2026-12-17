@@ -12,6 +12,35 @@ void main() {
   final payment = actions['payment']!;
   final qr = actions['payment.qrcode']!;
 
+  test('should_snap_to_supported_spans_when_dragging_resize_handle', () {
+    expect(
+      nearestActionSize(payment.sizes, ActionSize.small, const Offset(1, 1), 4),
+      ActionSize.square,
+    );
+    expect(
+      nearestActionSize(
+        payment.sizes,
+        ActionSize.square,
+        const Offset(2, 0),
+        4,
+      ),
+      ActionSize.wide,
+    );
+    expect(
+      nearestActionSize(qr.sizes, ActionSize.row, const Offset(3, 1), 4),
+      ActionSize.square,
+    );
+    expect(
+      nearestActionSize(
+        payment.sizes,
+        ActionSize.square,
+        const Offset(-1, -1),
+        4,
+      ),
+      ActionSize.small,
+    );
+  });
+
   test('should_preserve_order_without_overlap_when_sizes_and_widths_vary', () {
     for (final width in [220.0, 320.0, 568.0, 800.0]) {
       final rects = packActions([

@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_club_app/core/models/tile_configuration.dart';
 import 'package:ios_club_app/core/services/prefs_service.dart';
+import 'package:ios_club_app/features/actions/action_settings.dart';
+import 'package:ios_club_app/features/actions/app_action.dart';
+import 'package:ios_club_app/ui/components/tiles/editable_tile_wrapper.dart';
 import 'package:ios_club_app/features/education/models/payment_model.dart';
 import 'package:ios_club_app/l10n/app_localizations.dart';
 import 'package:ios_club_app/state/electricity_store.dart';
@@ -36,6 +39,49 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({'username': 'student-1'});
     await PrefsService.init();
+  });
+
+  testWidgets('should_save_supported_size_when_dragging_a_tile_handle', (
+    tester,
+  ) async {
+    final container = ProviderContainer(overrides: _overrides());
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(
+            body: SingleChildScrollView(child: TilesWidget()),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 450));
+    container.read(tileEditControllerProvider.notifier).toggleEditMode();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    final wrapper = find.byType(EditableTileWrapper).first;
+    final action = tester.widget<EditableTileWrapper>(wrapper).action!;
+    expect(
+      container.read(actionSettingsProvider).size(action),
+      ActionSize.square,
+    );
+    final handle = find
+        .descendant(of: wrapper, matching: find.byType(Tooltip))
+        .last;
+    await tester.drag(handle, const Offset(-132, -132));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(
+      container.read(actionSettingsProvider).size(action),
+      ActionSize.small,
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets('should_render_tiles_widget_and_enter_edit_mode', (tester) async {
