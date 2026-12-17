@@ -379,6 +379,7 @@ class _ActionCard extends ConsumerWidget {
             .run(action.id, ActionSource.home);
         if (context.mounted &&
             result != ActionResult.opened &&
+            result != ActionResult.browser &&
             result != ActionResult.cancelled) {
           McFeedback.showMessage(context, message: text.loadFailed);
         }
@@ -389,7 +390,13 @@ class _ActionCard extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(action.icon, color: context.mc.colors.primary, size: 24),
+              ref
+                  .watch(actionSettingsProvider)
+                  .iconWidget(
+                    action,
+                    color: context.mc.colors.primary,
+                    size: 24,
+                  ),
               const SizedBox(height: 4),
               SizedBox(
                 width: size.columns * 62.0,

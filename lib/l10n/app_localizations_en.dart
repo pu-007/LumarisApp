@@ -9,6 +9,22 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get actionIcon => 'Shortcut icon';
+
+  @override
+  String get actionEmojiHint => 'Enter one emoji';
+
+  @override
+  String get actionBrowser => 'Open in the in-app browser';
+
+  @override
+  String get actionBrowserHint =>
+      'Uses this site’s browser session. You may need to sign in the first time.';
+
+  @override
+  String get actionIntentCopy => 'Copy Android Intent action';
+
+  @override
   String get actionPinUnconfirmed =>
       'Shortcut not confirmed. If no system prompt appeared, allow home screen shortcuts in app settings and check that your launcher supports them.';
 

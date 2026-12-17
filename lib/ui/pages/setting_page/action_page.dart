@@ -33,27 +33,14 @@ Future<void> pinAction(BuildContext context, AppAction action) async {
     McFeedback.showMessage(context, message: text.widgetAddSuccess);
     return;
   }
-  await showMcBottomSheet<void>(
+  final openSettings = await showMcConfirmDialog(
     context: context,
-    builder: (sheet) => Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(text.actionPinUnconfirmed),
-          const SizedBox(height: 16),
-          McListTile(
-            title: Text(text.goToSettings),
-            showChevron: true,
-            onTap: () async {
-              Navigator.pop(sheet);
-              await openAppSettings();
-            },
-          ),
-        ],
-      ),
-    ),
+    title: text.addToDesktop,
+    message: text.actionPinUnconfirmed,
+    confirmText: text.goToSettings,
+    cancelText: text.cancel,
   );
+  if (openSettings == true) await openAppSettings();
 }
 
 class ActionPage extends ConsumerWidget {
@@ -96,9 +83,63 @@ class ActionPage extends ConsumerWidget {
       }
     }
 
+    Future<void> chooseIcon(AppAction item) async {
+      final choice = await showMcBottomSheet<String>(
+        context: context,
+        scrollable: true,
+        builder: (sheet) => Column(
+          children: [
+            McListTile(
+              title: Text(text.systemDefault),
+              leading: Icon(item.icon),
+              onTap: () => Navigator.pop(sheet, ''),
+            ),
+            McListTile(
+              title: const Text('Emoji'),
+              leading: const Text('🎨'),
+              onTap: () => Navigator.pop(sheet, 'emoji'),
+            ),
+            Wrap(
+              children: [
+                for (final option in builtInActions)
+                  IconButton(
+                    tooltip: option.title(text),
+                    icon: Icon(option.icon),
+                    onPressed: () => Navigator.pop(sheet, option.id),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      );
+      if (choice == null || !context.mounted) return;
+      var value = choice;
+      if (choice == 'emoji') {
+        final input = await showMcInputDialog(
+          context: context,
+          title: 'Emoji',
+          message: text.actionIcon,
+          hintText: '📚',
+          confirmText: text.save,
+          cancelText: text.cancel,
+        );
+        if (input == null || !context.mounted) return;
+        value = input.trim();
+        if (value.length > 32 || value.characters.length != 1) {
+          feedback(text.actionEmojiHint);
+          return;
+        }
+      }
+      await save(
+        ref.read(actionSettingsProvider).changed('icon:${item.id}', value),
+      );
+    }
+
     Widget entry(ActionSection target, IconData icon, {AppAction? item}) =>
         McListTile(
-          leading: Icon(icon),
+          leading: item == null
+              ? Icon(icon, size: 20)
+              : settings.iconWidget(item),
           title: Text(item?.title(text) ?? titles[target]!),
           showChevron: true,
           onTap: () => AppRouter.push(
@@ -190,7 +231,7 @@ class ActionPage extends ConsumerWidget {
                 ),
                 for (final item in registry.values)
                   McListTile(
-                    leading: Icon(item.icon),
+                    leading: settings.iconWidget(item),
                     title: Text(item.title(text)),
                     onTap: () => Navigator.pop(sheet, item.id),
                   ),
@@ -231,7 +272,7 @@ class ActionPage extends ConsumerWidget {
           children: [
             for (final item in registry.values)
               McListTile(
-                leading: Icon(item.icon, size: 20),
+                leading: settings.iconWidget(item),
                 title: Text(item.title(text)),
                 trailing: Icon(
                   CupertinoIcons.plus_circle,
@@ -288,6 +329,19 @@ class ActionPage extends ConsumerWidget {
       if (section == ActionSection.detail && action != null)
         SettingsGroup(
           children: [
+            McListTile(
+              leading: settings.iconWidget(action),
+              title: Text(text.actionIcon),
+              showChevron: true,
+              onTap: () => chooseIcon(action),
+            ),
+            if (android && action.target != null)
+              toggle(
+                text.actionBrowser,
+                settings.inBrowser(action),
+                (value) => save(settings.browser(action, value)),
+                subtitle: text.actionBrowserHint,
+              ),
             toggle(
               text.addToHome,
               tileState.config.configurations.any(
@@ -319,6 +373,17 @@ class ActionPage extends ConsumerWidget {
               ),
               if (action.access != ActionAccess.internal) ...[
                 permission(action),
+                McListTile(
+                  title: Text(text.actionIntentCopy),
+                  subtitle: Text(action.intentAction),
+                  trailing: const Icon(CupertinoIcons.doc_on_doc),
+                  onTap: () async {
+                    await Clipboard.setData(
+                      ClipboardData(text: action.intentAction),
+                    );
+                    feedback(text.copiedSuccess);
+                  },
+                ),
                 McListTile(
                   title: Text(text.copyTooltip),
                   subtitle: Text(action.link),

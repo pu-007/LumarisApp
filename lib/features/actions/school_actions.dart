@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:flutter/widgets.dart' show StringCharacters;
+
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,6 +13,9 @@ import '../../state/user_store.dart';
 import '../education/apis/link_api.dart';
 import '../education/models/link_model.dart';
 import 'app_action.dart';
+
+String schoolActionId(String school, String key) =>
+    'tool.${base64Url.encode(utf8.encode(jsonEncode([school, key]))).replaceAll('=', '')}';
 
 List<AppAction> schoolActions(
   String school,
@@ -28,16 +33,28 @@ List<AppAction> schoolActions(
         !const {'https', 'http'}.contains(uri.scheme)) {
       continue;
     }
-    final key = base64Url
-        .encode(utf8.encode(jsonEncode([school, link.key])))
-        .replaceAll('=', '');
-    final id = 'tool.$key';
+    final id = schoolActionId(school, link.key);
     if (id.length > 512) continue;
+    final library =
+        link.name.contains('图书馆') || link.key.toLowerCase().contains('library');
+    final seats =
+        link.name.contains('座位') ||
+        link.name.contains('选座') ||
+        link.key.toLowerCase().contains('seat');
+    final emoji = link.icon?.trim();
     actions[id] = AppAction(
       id,
       (_) => link.name,
-      CupertinoIcons.link,
+      library || seats ? CupertinoIcons.book : CupertinoIcons.link,
       null,
+      emoji: emoji != null && emoji.length <= 32 && emoji.characters.length == 1
+          ? emoji
+          : null,
+      preferBrowser:
+          school.toUpperCase() == 'XAUAT' &&
+          seats &&
+          uri.scheme == 'https' &&
+          (uri.host == 'xauat.edu.cn' || uri.host.endsWith('.xauat.edu.cn')),
       login: true,
       target: uri,
       access: ActionAccess.schoolTool,

@@ -33,6 +33,8 @@ class AppAction {
     this.login = false,
     this.access = ActionAccess.ordinary,
     this.target,
+    this.emoji,
+    this.preferBrowser = false,
     this.sizes = const [ActionSize.small, ActionSize.row, ActionSize.square],
   });
 
@@ -41,6 +43,9 @@ class AppAction {
   final IconData icon;
   final String? route;
   final Uri? target;
+  final String? emoji;
+  final bool preferBrowser;
+  String get intentAction => 'com.example.ios_club_app.action.OPEN.$id';
   final Feature? feature;
   final String? legacyId;
   final bool login;

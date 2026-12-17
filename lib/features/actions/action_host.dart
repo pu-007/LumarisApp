@@ -80,7 +80,7 @@ class _ActionHostState extends ConsumerState<ActionHost> {
     final sequence = ++_sequence;
     final result = await ref.read(actionExecutorProvider).run(id, source);
     if (!mounted) return;
-    if (result == ActionResult.active) {
+    if (result == ActionResult.active || result == ActionResult.browser) {
       if (sequence == _sequence) _sequence--;
       return;
     }
@@ -119,6 +119,13 @@ class _ActionHostState extends ConsumerState<ActionHost> {
       if (!mounted) return;
       try {
         await channel.invokeMethod('sync', {
+          'icons': {
+            for (final action in actions.values)
+              action.id: settings.glyph(action),
+          },
+          'titles': {
+            for (final action in actions.values) action.id: action.title(text),
+          },
           'slots': [
             for (final id in settings.slots)
               if (actions.containsKey(id))

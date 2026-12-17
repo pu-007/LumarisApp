@@ -12,15 +12,15 @@ import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.BitmapFactory
-import android.net.Uri
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Typeface
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import androidx.core.content.ContextCompat
 import com.example.ios_club_app.MainActivity
-import com.example.ios_club_app.R
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import org.json.JSONObject
@@ -28,20 +28,33 @@ import java.util.UUID
 
 internal fun Context.actionPrefs() = getSharedPreferences("app-actions", Context.MODE_PRIVATE)
 
-private fun Context.shortcutIcon(): Icon {
-    val image = BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher)
-    if (Build.VERSION.SDK_INT < 26) return Icon.createWithBitmap(image)
-    val side = image.width * 3 / 2
-    val bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
-    Canvas(bitmap).apply {
-        drawColor(image.getPixel(image.width / 2, image.height / 10))
-        drawBitmap(image, (side - image.width) / 2f, (side - image.height) / 2f, null)
+private const val OPEN = "com.example.ios_club_app.action.OPEN."
+private val actionId = Regex("[A-Za-z0-9_.-]{1,512}")
+
+private fun Context.actionBitmap(id: String): Bitmap {
+    val glyph = actionPrefs().getString("glyph.$id", null) ?: "🔗"
+    val code = glyph.removePrefix("icon:").toIntOrNull()?.takeIf { glyph.startsWith("icon:") && Character.isValidCodePoint(it) }
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.WHITE
+        textAlign = Paint.Align.CENTER
+        textSize = if (code == null) 76f else 88f
+        if (code != null) typeface = runCatching {
+            Typeface.createFromAsset(assets, "flutter_assets/packages/cupertino_icons/assets/CupertinoIcons.ttf")
+        }.getOrNull()
     }
-    return Icon.createWithAdaptiveBitmap(bitmap)
+    val symbol = if (code == null) glyph else if (paint.typeface != null) String(Character.toChars(code)) else "🔗"
+    val bitmap = Bitmap.createBitmap(192, 192, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    val hue = (id.hashCode() and 0xffff) % 360
+    canvas.drawColor(Color.HSVToColor(floatArrayOf(hue.toFloat(), 0.76f, 0.72f)))
+    canvas.drawText(symbol, 96f, 96f - (paint.ascent() + paint.descent()) / 2, paint)
+    return bitmap
 }
 
+private fun Bitmap.asIcon(): Icon = if (Build.VERSION.SDK_INT >= 26) Icon.createWithAdaptiveBitmap(this) else Icon.createWithBitmap(this)
+
 internal fun Context.actionIntent(id: String, source: String): Intent {
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("lumaris://action/$id"), this, MainActivity::class.java)
+    val intent = Intent(this, MainActivity::class.java).setAction(OPEN + id)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     if (source != "external") {
         val key = "$source:$id"
@@ -84,15 +97,29 @@ class ActionBridge(private val host: MainActivity, engine: FlutterEngine) {
                         ActionSlot.sync(host, call.argument<List<Map<String, String>>>("slots").orEmpty())
                         val choices = call.argument<Map<String, String>>("choices").orEmpty()
                         val menu = call.argument<Map<String, String>>("menu").orEmpty()
-                        prefs.edit().putString("choices", JSONObject(choices).toString()).apply()
+                        val icons = call.argument<Map<String, String>>("icons").orEmpty()
+                        val titles = call.argument<Map<String, String>>("titles").orEmpty()
+                        val changed = icons.filter { (id, glyph) -> prefs.getString("glyph.$id", null) != glyph }
+                        val editor = prefs.edit().putString("choices", JSONObject(choices).toString())
+                        changed.forEach { (id, glyph) -> editor.putString("glyph.$id", glyph) }
+                        editor.apply()
                         if (Build.VERSION.SDK_INT >= 25) {
                             val entries = menu.entries.take(manager.maxShortcutCountPerActivity)
                             val current = manager.dynamicShortcuts.sortedBy { it.rank }
-                            if (!prefs.getBoolean("adaptiveIcons", false) || current.map { it.id to it.shortLabel.toString() } != entries.map { it.key to it.value }) {
+                            val revision = entries.joinToString { "${it.key}:${icons[it.key]}" }
+                            if (prefs.getString("menuGlyphs", null) != revision || current.map { it.id to it.shortLabel.toString() } != entries.map { it.key to it.value }) {
                                 if (manager.setDynamicShortcuts(entries.mapIndexed { index, item ->
                                     shortcut(item.key, item.value).setRank(index).build()
-                                })) prefs.edit().putBoolean("adaptiveIcons", true).apply()
+                                })) prefs.edit().putString("menuGlyphs", revision).apply()
                             }
+                            val updates = manager.pinnedShortcuts.mapNotNull { pinned ->
+                                val id = pinned.id.removePrefix("external.")
+                                val title = titles[id] ?: return@mapNotNull null
+                                if (id !in changed && pinned.shortLabel.toString() == title) return@mapNotNull null
+                                ShortcutInfo.Builder(host, pinned.id).setShortLabel(title).setLongLabel(title)
+                                    .setIcon(host.actionBitmap(id).asIcon()).build()
+                            }
+                            if (updates.isNotEmpty()) manager.updateShortcuts(updates)
                         }
                         result.success(true)
                     }
@@ -109,7 +136,7 @@ class ActionBridge(private val host: MainActivity, engine: FlutterEngine) {
 
     private fun shortcut(id: String, title: String) = ShortcutInfo.Builder(host, id)
         .setShortLabel(title).setLongLabel(title)
-        .setIcon(host.shortcutIcon())
+        .setIcon(host.actionBitmap(id).asIcon())
         .setIntent(host.actionIntent(id, "launcher"))
 
     private fun pin(id: String, title: String, result: MethodChannel.Result) {
@@ -152,8 +179,14 @@ class ActionBridge(private val host: MainActivity, engine: FlutterEngine) {
     }
 
     fun receive(intent: Intent) {
-        if (intent.action != Intent.ACTION_VIEW) return
-        val id = Regex("lumaris://action/([A-Za-z0-9_.-]{1,512})").matchEntire(intent.dataString.orEmpty())?.groupValues?.get(1) ?: return
+        val operation = intent.action ?: return
+        val id = when {
+            operation == Intent.ACTION_VIEW && intent.dataString.orEmpty().startsWith("lumaris://action/") -> intent.dataString!!.removePrefix("lumaris://action/")
+            operation.startsWith(OPEN) && intent.data == null -> operation.removePrefix(OPEN)
+            operation == OPEN.dropLast(1) && intent.data == null -> intent.getStringExtra("id") ?: return
+            else -> return
+        }
+        if (!actionId.matches(id)) return
         val source = intent.getStringExtra("source")
         val proof = intent.getStringExtra("proof")
         val trusted = source in setOf("launcher", "control") && proof != null && proof == prefs.getString("$source:$id", null)
@@ -181,15 +214,16 @@ class ActionPicker : Activity() {
         AlertDialog.Builder(this).setTitle(applicationInfo.loadLabel(packageManager))
             .setItems(labels) { _, index ->
                 val target = actionIntent(ids[index], "external")
+                val bitmap = actionBitmap(ids[index])
                 val response = if (Build.VERSION.SDK_INT >= 26) {
                     getSystemService(ShortcutManager::class.java)?.createShortcutResultIntent(
                         ShortcutInfo.Builder(this, "external.${ids[index]}").setShortLabel(labels[index])
-                            .setIcon(shortcutIcon()).setIntent(target).build()
+                            .setIcon(bitmap.asIcon()).setIntent(target).build()
                     ) ?: Intent()
                 } else Intent()
                 response.putExtra(Intent.EXTRA_SHORTCUT_NAME, labels[index])
                     .putExtra(Intent.EXTRA_SHORTCUT_INTENT, target)
-                    .putExtra(Intent.EXTRA_SHORTCUT_ICON_RESOURCE, Intent.ShortcutIconResource.fromContext(this, R.mipmap.ic_launcher))
+                    .putExtra(Intent.EXTRA_SHORTCUT_ICON, bitmap)
                 setResult(RESULT_OK, response)
                 finish()
             }.setOnCancelListener { finish() }.show()

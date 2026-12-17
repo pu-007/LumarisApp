@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:flutter/widgets.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/services/prefs_service.dart';
@@ -58,6 +60,45 @@ class ActionSettings {
   }
 
   bool allows(AppAction action) => external && granted(action);
+
+  bool inBrowser(AppAction action) {
+    if (action.target == null) return false;
+    final value = _data['browser:${_permission(action)}'];
+    return value is bool ? value : action.preferBrowser;
+  }
+
+  ActionSettings browser(AppAction action, bool enabled) =>
+      changed('browser:${_permission(action)}', enabled);
+
+  String? iconChoice(AppAction action) {
+    final value = _data['icon:${action.id}'];
+    return value is String && value.isNotEmpty ? value : null;
+  }
+
+  String glyph(AppAction action) {
+    final choice = iconChoice(action);
+    if (choice == null && action.emoji != null) return action.emoji!;
+    if (choice != null && choice.characters.length == 1) return choice;
+    final icon =
+        builtInActions.where((item) => item.id == choice).firstOrNull?.icon ??
+        action.icon;
+    return 'icon:${icon.codePoint}';
+  }
+
+  Widget iconWidget(AppAction action, {double size = 20, Color? color}) {
+    final value = glyph(action);
+    if (!value.startsWith('icon:')) {
+      return SizedBox.square(
+        dimension: size,
+        child: FittedBox(child: Text(value)),
+      );
+    }
+    final choice = iconChoice(action);
+    final icon =
+        builtInActions.where((item) => item.id == choice).firstOrNull?.icon ??
+        action.icon;
+    return Icon(icon, size: size, color: color);
+  }
 
   ActionSize size(AppAction action) =>
       action.sizes

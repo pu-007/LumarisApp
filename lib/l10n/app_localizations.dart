@@ -109,6 +109,36 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
+  /// 快捷图标
+  ///
+  /// In zh, this message translates to:
+  /// **'快捷图标'**
+  String get actionIcon;
+
+  /// 请输入一个 Emoji
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入一个 Emoji'**
+  String get actionEmojiHint;
+
+  /// 使用应用内浏览器打开
+  ///
+  /// In zh, this message translates to:
+  /// **'使用应用内浏览器打开'**
+  String get actionBrowser;
+
+  /// 复用浏览器中该网站的登录状态。首次使用可能需要登录。
+  ///
+  /// In zh, this message translates to:
+  /// **'复用浏览器中该网站的登录状态。首次使用可能需要登录。'**
+  String get actionBrowserHint;
+
+  /// 复制 Android Intent 动作
+  ///
+  /// In zh, this message translates to:
+  /// **'复制 Android Intent 动作'**
+  String get actionIntentCopy;
+
   /// 桌面快捷方式未收到系统确认时的权限指引
   ///
   /// In zh, this message translates to:

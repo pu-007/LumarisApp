@@ -9,6 +9,22 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get actionIcon => 'Verknüpfungssymbol';
+
+  @override
+  String get actionEmojiHint => 'Ein Emoji eingeben';
+
+  @override
+  String get actionBrowser => 'Im integrierten Browser öffnen';
+
+  @override
+  String get actionBrowserHint =>
+      'Verwendet die Browsersitzung der Website. Eine erste Anmeldung kann erforderlich sein.';
+
+  @override
+  String get actionIntentCopy => 'Android-Intent-Aktion kopieren';
+
+  @override
   String get actionPinUnconfirmed =>
       'Verknüpfung nicht bestätigt. Falls keine Abfrage erscheint, erlaube Verknüpfungen in den App-Einstellungen und prüfe den Launcher.';
 

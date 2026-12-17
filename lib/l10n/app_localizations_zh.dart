@@ -9,6 +9,21 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get actionIcon => '快捷图标';
+
+  @override
+  String get actionEmojiHint => '请输入一个 Emoji';
+
+  @override
+  String get actionBrowser => '使用应用内浏览器打开';
+
+  @override
+  String get actionBrowserHint => '复用浏览器中该网站的登录状态。首次使用可能需要登录。';
+
+  @override
+  String get actionIntentCopy => '复制 Android Intent 动作';
+
+  @override
   String get actionPinUnconfirmed =>
       '未收到桌面添加确认。若没有出现系统弹窗，请在应用权限中允许「创建桌面快捷方式」，并确认当前桌面支持此功能。';
 
@@ -2862,6 +2877,21 @@ class AppLocalizationsZh extends AppLocalizations {
 /// The translations for Chinese, using the Han script (`zh_Hant`).
 class AppLocalizationsZhHant extends AppLocalizationsZh {
   AppLocalizationsZhHant() : super('zh_Hant');
+
+  @override
+  String get actionIcon => '捷徑圖示';
+
+  @override
+  String get actionEmojiHint => '請輸入一個 Emoji';
+
+  @override
+  String get actionBrowser => '使用應用程式內瀏覽器開啟';
+
+  @override
+  String get actionBrowserHint => '沿用瀏覽器中該網站的登入狀態。首次使用可能需要登入。';
+
+  @override
+  String get actionIntentCopy => '複製 Android Intent 動作';
 
   @override
   String get actionPinUnconfirmed =>

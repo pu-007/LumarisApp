@@ -28,6 +28,17 @@
 
 ## Android 调用协议
 
+如果第三方工具导入动态快捷方式时丢失 URI，可以从「设置 → 快捷功能 → 全部功能 → 目标动作」复制 Android Intent 动作。指定组件 `com.example.ios_club_app/.MainActivity`，Action 填 `com.example.ios_club_app.action.OPEN.payment`，Data 留空。旧的导入项需要重新导入。支持字符串 Extra 的工具还可以用固定 Action 和 `id`。以上方式都要通过同一授权检查。
+
+```sh
+adb shell am start -W -n com.example.ios_club_app/.MainActivity -a com.example.ios_club_app.action.OPEN.payment
+adb shell am start -W -p com.example.ios_club_app -a com.example.ios_club_app.action.OPEN --es id payment
+```
+
+动作详情支持选择内置图标、输入单个 Emoji 或恢复默认。校园工具可以通过 `LinkModel.icon` 注册 Emoji。已固定的图标和长按菜单由系统刷新，具体时机取决于启动器。
+
+校园工具详情可单独设置「使用应用内浏览器打开」，工具箱原入口也遵循此设置。默认仅对西建大 `xauat.edu.cn` 及其子域的 HTTPS 座位预约入口开启。其他地址可手动开启。Android Custom Tabs 使用浏览器中该网站已有的 Cookie，学校统一认证也由浏览器处理。首次使用、登录过期或切换浏览器后可能需要再次登录。浏览器账号与光序账号相互独立，切换账号后请核对预约页面身份。
+
 发送 `android.intent.action.VIEW`，建议指定包 `com.example.ios_club_app`，避免其他应用也注册 `lumaris` 时出现歧义。只接受完整的 `lumaris://action/<id>`。ID 区分大小写，长度为 1–512 个 ASCII 字母、数字、点、下划线或连字符。查询参数、片段、额外路径和任意 Flutter 路由均无效。格式正确也必须命中当前注册表。
 
 支持 `android.intent.action.CREATE_SHORTCUT` 的应用可以调起光序的选择器，获取当前允许的动作。选择器使用上一次同步的清单；没有可选动作时直接退出。返回的快捷方式仍按第三方调用校验，创建时的权限不会永久保留。

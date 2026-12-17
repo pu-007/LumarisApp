@@ -9,6 +9,22 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get actionIcon => 'Icône du raccourci';
+
+  @override
+  String get actionEmojiHint => 'Saisissez un emoji';
+
+  @override
+  String get actionBrowser => 'Ouvrir dans le navigateur intégré';
+
+  @override
+  String get actionBrowserHint =>
+      'Utilise la session du navigateur. Une première connexion peut être nécessaire.';
+
+  @override
+  String get actionIntentCopy => 'Copier l’action Intent Android';
+
+  @override
   String get actionPinUnconfirmed =>
       'Ajout non confirmé. Sans invite, autorisez les raccourcis dans les paramètres et vérifiez la compatibilité du lanceur.';
 

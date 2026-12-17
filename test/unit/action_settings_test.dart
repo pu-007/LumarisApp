@@ -12,6 +12,48 @@ void main() {
   final payment = actions['payment']!;
   final qr = actions['payment.qrcode']!;
 
+  test('should_isolate_browser_preferences_when_tool_targets_change', () {
+    AppAction seat(String school, String url) => schoolActions(school, [
+      CategoryModel(
+        key: 'library',
+        name: '图书馆',
+        icon: '',
+        index: 0,
+        links: [
+          LinkModel(
+            key: 'seats',
+            name: '图书馆座位预约',
+            icon: '📚',
+            url: url,
+            index: 0,
+          ),
+        ],
+      ),
+    ]).single;
+    final library = seat('XAUAT', 'https://library.xauat.edu.cn/seats');
+    final other = seat(
+      'XAUAT',
+      'https://library.xauat.edu.cn.example.org/seats',
+    );
+    expect(settings.inBrowser(library), isTrue);
+    expect(settings.browser(library, false).inBrowser(library), isFalse);
+    expect(settings.browser(library, true).inBrowser(other), isFalse);
+    expect(
+      settings.inBrowser(seat('OTHER', library.target.toString())),
+      isFalse,
+    );
+    expect(settings.glyph(library), '📚');
+    expect(
+      settings.changed('icon:${library.id}', '👩‍🎓').glyph(library),
+      '👩‍🎓',
+    );
+    expect(
+      settings.changed('icon:${library.id}', qr.id).glyph(library),
+      settings.glyph(qr),
+    );
+    expect(settings.glyph(payment), isNot(settings.glyph(qr)));
+  });
+
   test('should_snap_to_supported_spans_when_dragging_resize_handle', () {
     expect(
       nearestActionSize(payment.sizes, ActionSize.small, const Offset(1, 1), 4),

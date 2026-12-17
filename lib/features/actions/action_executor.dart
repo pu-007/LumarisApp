@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/utils/app_logger.dart';
+import '../../core/utils/platform_utils.dart';
 import '../../routes/router.dart';
 import '../../state/payment_store.dart';
 import '../../state/school_store.dart';
@@ -22,7 +23,15 @@ final actionsProvider = Provider<Map<String, AppAction>>((ref) {
   };
 });
 
-enum ActionResult { opened, cancelled, denied, unavailable, failed, active }
+enum ActionResult {
+  opened,
+  cancelled,
+  denied,
+  unavailable,
+  failed,
+  active,
+  browser,
+}
 
 final actionExecutorProvider = Provider(ActionExecutor.new);
 
@@ -73,11 +82,16 @@ class ActionExecutor {
         return ActionResult.denied;
       }
       if (action.target != null) {
+        final embedded =
+            PlatformUtils.isAndroid &&
+            ref.read(actionSettingsProvider).inBrowser(action);
         return await launchUrl(
               action.target!,
-              mode: LaunchMode.externalApplication,
+              mode: embedded
+                  ? LaunchMode.inAppBrowserView
+                  : LaunchMode.externalApplication,
             )
-            ? ActionResult.opened
+            ? (embedded ? ActionResult.browser : ActionResult.opened)
             : ActionResult.failed;
       }
       final tileQr =

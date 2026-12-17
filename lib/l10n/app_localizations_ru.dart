@@ -9,6 +9,22 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get actionIcon => 'Значок ярлыка';
+
+  @override
+  String get actionEmojiHint => 'Введите один эмодзи';
+
+  @override
+  String get actionBrowser => 'Открывать во встроенном браузере';
+
+  @override
+  String get actionBrowserHint =>
+      'Используется сеанс сайта в браузере. При первом запуске может потребоваться вход.';
+
+  @override
+  String get actionIntentCopy => 'Скопировать действие Intent Android';
+
+  @override
   String get actionPinUnconfirmed =>
       'Добавление не подтверждено. Если запроса нет, разрешите создание ярлыков в настройках и проверьте поддержку лаунчера.';
 

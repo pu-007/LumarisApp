@@ -7,6 +7,7 @@ import 'package:ios_club_app/state/tile_edit_notifier.dart';
 import 'package:ios_club_app/ui/components/empty_widget.dart';
 
 import '../../../features/actions/action_executor.dart';
+import '../../../features/actions/action_settings.dart';
 
 /// Controls for entering and exiting tile edit mode
 class TileEditControls extends ConsumerWidget {
@@ -164,7 +165,9 @@ class AvailableTilesList extends ConsumerWidget {
                   children: [
                     for (final action in hidden)
                       McListTile(
-                        leading: Icon(action.icon),
+                        leading: ref
+                            .read(actionSettingsProvider)
+                            .iconWidget(action),
                         title: Text(action.title(context.l10n)),
                         onTap: () => Navigator.pop(sheet, action.tileId),
                       ),
@@ -172,7 +175,9 @@ class AvailableTilesList extends ConsumerWidget {
                 ),
               ),
             );
-            if (id != null && context.mounted && !controller.isTileVisible(id)) {
+            if (id != null &&
+                context.mounted &&
+                !controller.isTileVisible(id)) {
               await controller.toggleVisibility(id);
             }
           },

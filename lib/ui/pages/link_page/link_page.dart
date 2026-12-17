@@ -6,6 +6,10 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/extensions/localization_extensions.dart';
 import '../../../features/actions/school_actions.dart';
+import '../../../features/actions/action_executor.dart';
+import '../../../features/actions/action_settings.dart';
+import '../../../core/utils/platform_utils.dart';
+import '../../../state/school_store.dart';
 import '../../../features/education/models/link_model.dart';
 import '../../../state/user_store.dart';
 import '../../components/loading_state_view.dart';
@@ -124,22 +128,34 @@ class _LinkMessage extends StatelessWidget {
   }
 }
 
-class ScoreBuilder extends StatelessWidget {
+class ScoreBuilder extends ConsumerWidget {
   final CategoryModel categoryList;
 
   const ScoreBuilder({super.key, required this.categoryList});
 
-  Future<void> _launchURL(String url) async {
-    final uri = Uri.parse(url);
+  Future<void> _launchURL(LinkModel link, WidgetRef ref) async {
+    final uri = Uri.parse(link.url);
+    if (PlatformUtils.isAndroid) {
+      final school = ref.read(schoolStoreProvider).school?.code ?? '';
+      final action = ref.read(
+        actionsProvider,
+      )[schoolActionId(school, link.key)];
+      if (action != null &&
+          action.target == uri &&
+          ref.read(actionSettingsProvider).inBrowser(action)) {
+        await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
+        return;
+      }
+    }
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     } else {
-      throw 'Could not launch $url';
+      throw StateError('Cannot launch campus tool');
     }
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.mc.colors;
 
     return Column(
@@ -162,7 +178,7 @@ class ScoreBuilder extends StatelessWidget {
             dividerIndent: McSpacing.lg,
             children: [
               for (final link in categoryList.links)
-                _LinkItem(link: link, onTap: () => _launchURL(link.url)),
+                _LinkItem(link: link, onTap: () => _launchURL(link, ref)),
             ],
           ),
       ],
