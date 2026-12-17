@@ -1,4 +1,11 @@
 {
+  "actionMenu": "App-Verknüpfungen",
+  "actionSlots": "Schnelleinstellungen",
+  "actionAllow": "Externe Apps zulassen",
+  "actionAll": "Alle Aktionen",
+  "actionUnavailable": "Aktion nicht verfügbar oder nicht erlaubt",
+  "actionEmpty": "Nicht belegt",
+  "actionLimit": "Bis zu 4 Verknüpfungen auswählen",
   "@@locale": "de",
 
   "appName": "Lumaris",

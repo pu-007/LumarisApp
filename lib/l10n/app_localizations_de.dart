@@ -9,6 +9,27 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get actionMenu => 'App-Verknüpfungen';
+
+  @override
+  String get actionSlots => 'Schnelleinstellungen';
+
+  @override
+  String get actionAllow => 'Externe Apps zulassen';
+
+  @override
+  String get actionAll => 'Alle Aktionen';
+
+  @override
+  String get actionUnavailable => 'Aktion nicht verfügbar oder nicht erlaubt';
+
+  @override
+  String get actionEmpty => 'Nicht belegt';
+
+  @override
+  String get actionLimit => 'Bis zu 4 Verknüpfungen auswählen';
+
+  @override
   String get appName => 'Lumaris';
 
   @override

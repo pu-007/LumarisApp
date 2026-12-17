@@ -1,4 +1,11 @@
 {
+  "actionMenu": "앱 바로가기",
+  "actionSlots": "빠른 설정 타일",
+  "actionAllow": "외부 앱 허용",
+  "actionAll": "모든 작업",
+  "actionUnavailable": "사용할 수 없거나 허용되지 않은 작업",
+  "actionEmpty": "미설정",
+  "actionLimit": "최대 4개 선택",
   "@@locale": "ko",
 
   "appName": "Lumaris",

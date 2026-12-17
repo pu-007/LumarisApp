@@ -1,4 +1,11 @@
 {
+  "actionMenu": "Raccourcis de l’application",
+  "actionSlots": "Réglages rapides",
+  "actionAllow": "Autoriser les applications externes",
+  "actionAll": "Toutes les actions",
+  "actionUnavailable": "Action indisponible ou non autorisée",
+  "actionEmpty": "Non attribué",
+  "actionLimit": "Sélectionnez jusqu’à 4 raccourcis",
   "@@locale": "fr",
 
   "appName": "Lumaris",

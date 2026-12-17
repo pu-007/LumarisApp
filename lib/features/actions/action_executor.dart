@@ -40,23 +40,27 @@ class ActionExecutor {
       final requested = ref.read(actionsProvider)[id];
       if (requested == null) return ActionResult.unavailable;
       if (external &&
-          (!settings.external || requested.access == ActionAccess.internal))
+          (!settings.external || requested.access == ActionAccess.internal)) {
         return ActionResult.denied;
+      }
       if (requested.login && !ref.read(userStoreProvider).isLogin) {
         _loggingIn = true;
         try {
-          if (await router.push<bool>(AppRoutes.login) != true)
+          if (await router.push<bool>(AppRoutes.login) != true) {
             return ActionResult.cancelled;
+          }
         } finally {
           _loggingIn = false;
         }
       }
       final action = ref.read(actionsProvider)[id];
       if (action == null ||
-          (action.login && !ref.read(userStoreProvider).isLogin))
+          (action.login && !ref.read(userStoreProvider).isLogin)) {
         return ActionResult.unavailable;
-      if (external && !ref.read(actionSettingsProvider).allows(action))
+      }
+      if (external && !ref.read(actionSettingsProvider).allows(action)) {
         return ActionResult.denied;
+      }
       if (action.target != null) {
         return await launchUrl(
               action.target!,

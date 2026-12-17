@@ -9,6 +9,27 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get actionMenu => '長押しメニュー';
+
+  @override
+  String get actionSlots => 'クイック設定タイル';
+
+  @override
+  String get actionAllow => '外部アプリからの呼び出しを許可';
+
+  @override
+  String get actionAll => 'すべての操作';
+
+  @override
+  String get actionUnavailable => '利用できないか許可されていません';
+
+  @override
+  String get actionEmpty => '未設定';
+
+  @override
+  String get actionLimit => '最大 4 件選択できます';
+
+  @override
   String get appName => 'Lumaris';
 
   @override

@@ -9,6 +9,27 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get actionMenu => 'Raccourcis de l’application';
+
+  @override
+  String get actionSlots => 'Réglages rapides';
+
+  @override
+  String get actionAllow => 'Autoriser les applications externes';
+
+  @override
+  String get actionAll => 'Toutes les actions';
+
+  @override
+  String get actionUnavailable => 'Action indisponible ou non autorisée';
+
+  @override
+  String get actionEmpty => 'Non attribué';
+
+  @override
+  String get actionLimit => 'Sélectionnez jusqu’à 4 raccourcis';
+
+  @override
   String get appName => 'Lumaris';
 
   @override

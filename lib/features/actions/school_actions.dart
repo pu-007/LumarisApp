@@ -23,8 +23,9 @@ List<AppAction> schoolActions(
         uri == null ||
         uri.host.isEmpty ||
         uri.userInfo.isNotEmpty ||
-        !const {'https', 'http'}.contains(uri.scheme))
+        !const {'https', 'http'}.contains(uri.scheme)) {
       continue;
+    }
     final key = base64Url
         .encode(utf8.encode(jsonEncode([school, link.key])))
         .replaceAll('=', '');
@@ -50,11 +51,12 @@ final schoolLinksProvider = FutureProvider<List<CategoryModel>>((ref) async {
   ref.onDispose(() => active = false);
   try {
     final links = await LinkApi.getLinks(propagateError: true);
-    if (active)
+    if (active) {
       await PrefsService.instance.setString(
         'actions.tools.$school',
         jsonEncode(links),
       );
+    }
     return links;
   } catch (error) {
     AppLogger.warning('校园工具刷新失败: $error');
@@ -65,10 +67,11 @@ final schoolLinksProvider = FutureProvider<List<CategoryModel>>((ref) async {
 List<CategoryModel> cachedSchoolLinks(String school) {
   try {
     final data = PrefsService.instance.getString('actions.tools.$school');
-    if (data != null)
+    if (data != null) {
       return (jsonDecode(data) as List)
           .map((entry) => CategoryModel.fromJson(entry))
           .toList();
+    }
   } catch (error) {
     AppLogger.warning('校园工具缓存无效: $error');
   }

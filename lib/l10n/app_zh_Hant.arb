@@ -1,4 +1,11 @@
 {
+  "actionMenu": "應用程式長按選單",
+  "actionSlots": "控制中心磁貼",
+  "actionAllow": "允許外部應用程式呼叫",
+  "actionAll": "全部功能",
+  "actionUnavailable": "此功能無法使用或未授權",
+  "actionEmpty": "未設定",
+  "actionLimit": "長按選單最多可選 4 項",
   "@@locale": "zh_Hant",
 
   "appName": "光序",

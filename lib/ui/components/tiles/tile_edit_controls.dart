@@ -171,8 +171,9 @@ class AvailableTilesList extends ConsumerWidget {
                 ),
               ),
             );
-            if (id != null && context.mounted && !controller.isTileVisible(id))
+            if (id != null && context.mounted && !controller.isTileVisible(id)) {
               await controller.toggleVisibility(id);
+            }
           },
         ),
       ),

@@ -31,8 +31,9 @@ class ActionSettings {
     if (value is! List ||
         value.length > 4 ||
         (key == 'slots' && value.length != 4) ||
-        value.any((item) => item is! String))
+        value.any((item) => item is! String)) {
       return fallback;
+    }
     return value.cast<String>();
   }
 
@@ -48,8 +49,9 @@ class ActionSettings {
 
   bool granted(AppAction action) {
     if (action.access == ActionAccess.internal ||
-        (action.access == ActionAccess.sensitive && (account ?? '').isEmpty))
+        (action.access == ActionAccess.sensitive && (account ?? '').isEmpty)) {
       return false;
+    }
     final value = _data['allow:${_permission(action)}'];
     return value is bool ? value : action.access == ActionAccess.ordinary;
   }

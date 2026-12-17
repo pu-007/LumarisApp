@@ -1,4 +1,11 @@
 {
+  "actionMenu": "App shortcuts",
+  "actionSlots": "Quick Settings tiles",
+  "actionAllow": "Allow external apps",
+  "actionAll": "All actions",
+  "actionUnavailable": "Action unavailable or not authorized",
+  "actionEmpty": "Not assigned",
+  "actionLimit": "Choose up to 4 shortcuts",
   "@@locale": "en",
 
   "appName": "Lumaris",

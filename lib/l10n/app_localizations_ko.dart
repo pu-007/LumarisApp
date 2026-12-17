@@ -9,6 +9,27 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get actionMenu => '앱 바로가기';
+
+  @override
+  String get actionSlots => '빠른 설정 타일';
+
+  @override
+  String get actionAllow => '외부 앱 허용';
+
+  @override
+  String get actionAll => '모든 작업';
+
+  @override
+  String get actionUnavailable => '사용할 수 없거나 허용되지 않은 작업';
+
+  @override
+  String get actionEmpty => '미설정';
+
+  @override
+  String get actionLimit => '최대 4개 선택';
+
+  @override
   String get appName => 'Lumaris';
 
   @override

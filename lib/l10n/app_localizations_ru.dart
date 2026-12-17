@@ -9,6 +9,27 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get actionMenu => 'Ярлыки приложения';
+
+  @override
+  String get actionSlots => 'Быстрые настройки';
+
+  @override
+  String get actionAllow => 'Разрешить внешним приложениям';
+
+  @override
+  String get actionAll => 'Все действия';
+
+  @override
+  String get actionUnavailable => 'Действие недоступно или запрещено';
+
+  @override
+  String get actionEmpty => 'Не назначено';
+
+  @override
+  String get actionLimit => 'Выберите до 4 ярлыков';
+
+  @override
   String get appName => 'Lumaris';
 
   @override

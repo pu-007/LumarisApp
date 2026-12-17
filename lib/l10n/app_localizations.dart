@@ -109,6 +109,48 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
+  /// 应用长按菜单
+  ///
+  /// In zh, this message translates to:
+  /// **'应用长按菜单'**
+  String get actionMenu;
+
+  /// 控制中心磁贴
+  ///
+  /// In zh, this message translates to:
+  /// **'控制中心磁贴'**
+  String get actionSlots;
+
+  /// 允许外部应用调用
+  ///
+  /// In zh, this message translates to:
+  /// **'允许外部应用调用'**
+  String get actionAllow;
+
+  /// 全部功能
+  ///
+  /// In zh, this message translates to:
+  /// **'全部功能'**
+  String get actionAll;
+
+  /// 该功能不可用或未授权
+  ///
+  /// In zh, this message translates to:
+  /// **'该功能不可用或未授权'**
+  String get actionUnavailable;
+
+  /// 未配置
+  ///
+  /// In zh, this message translates to:
+  /// **'未配置'**
+  String get actionEmpty;
+
+  /// 长按菜单最多可选 4 项
+  ///
+  /// In zh, this message translates to:
+  /// **'长按菜单最多可选 4 项'**
+  String get actionLimit;
+
   ///
   ///
   /// In zh, this message translates to:

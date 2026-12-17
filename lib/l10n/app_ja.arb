@@ -1,4 +1,11 @@
 {
+  "actionMenu": "長押しメニュー",
+  "actionSlots": "クイック設定タイル",
+  "actionAllow": "外部アプリからの呼び出しを許可",
+  "actionAll": "すべての操作",
+  "actionUnavailable": "利用できないか許可されていません",
+  "actionEmpty": "未設定",
+  "actionLimit": "最大 4 件選択できます",
   "@@locale": "ja",
 
   "appName": "Lumaris",

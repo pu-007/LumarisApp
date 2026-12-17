@@ -9,6 +9,27 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get actionMenu => 'App shortcuts';
+
+  @override
+  String get actionSlots => 'Quick Settings tiles';
+
+  @override
+  String get actionAllow => 'Allow external apps';
+
+  @override
+  String get actionAll => 'All actions';
+
+  @override
+  String get actionUnavailable => 'Action unavailable or not authorized';
+
+  @override
+  String get actionEmpty => 'Not assigned';
+
+  @override
+  String get actionLimit => 'Choose up to 4 shortcuts';
+
+  @override
   String get appName => 'Lumaris';
 
   @override

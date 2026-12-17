@@ -9,6 +9,27 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get actionMenu => '应用长按菜单';
+
+  @override
+  String get actionSlots => '控制中心磁贴';
+
+  @override
+  String get actionAllow => '允许外部应用调用';
+
+  @override
+  String get actionAll => '全部功能';
+
+  @override
+  String get actionUnavailable => '该功能不可用或未授权';
+
+  @override
+  String get actionEmpty => '未配置';
+
+  @override
+  String get actionLimit => '长按菜单最多可选 4 项';
+
+  @override
   String get appName => '光序';
 
   @override
@@ -2837,6 +2858,27 @@ class AppLocalizationsZh extends AppLocalizations {
 /// The translations for Chinese, using the Han script (`zh_Hant`).
 class AppLocalizationsZhHant extends AppLocalizationsZh {
   AppLocalizationsZhHant() : super('zh_Hant');
+
+  @override
+  String get actionMenu => '應用程式長按選單';
+
+  @override
+  String get actionSlots => '控制中心磁貼';
+
+  @override
+  String get actionAllow => '允許外部應用程式呼叫';
+
+  @override
+  String get actionAll => '全部功能';
+
+  @override
+  String get actionUnavailable => '此功能無法使用或未授權';
+
+  @override
+  String get actionEmpty => '未設定';
+
+  @override
+  String get actionLimit => '長按選單最多可選 4 項';
 
   @override
   String get appName => '光序';

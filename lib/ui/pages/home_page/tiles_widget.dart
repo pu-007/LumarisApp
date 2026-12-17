@@ -110,12 +110,13 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
                                     final to = all.indexWhere(
                                       (tile) => tile.id == action.tileId,
                                     );
-                                    if (from >= 0 && to >= 0)
+                                    if (from >= 0 && to >= 0) {
                                       _tileEditController.reorderTile(
                                         details.data,
                                         from,
                                         to,
                                       );
+                                    }
                                   },
                                   builder: (context, candidates, rejected) =>
                                       Opacity(
@@ -237,8 +238,9 @@ class _ActionCard extends ConsumerWidget {
             .run(action.id, ActionSource.home);
         if (context.mounted &&
             result != ActionResult.opened &&
-            result != ActionResult.cancelled)
+            result != ActionResult.cancelled) {
           McFeedback.showMessage(context, message: text.loadFailed);
+        }
       },
       child: Center(
         child: FittedBox(

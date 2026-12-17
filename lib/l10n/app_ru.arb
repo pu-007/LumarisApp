@@ -1,4 +1,11 @@
 {
+  "actionMenu": "Ярлыки приложения",
+  "actionSlots": "Быстрые настройки",
+  "actionAllow": "Разрешить внешним приложениям",
+  "actionAll": "Все действия",
+  "actionUnavailable": "Действие недоступно или запрещено",
+  "actionEmpty": "Не назначено",
+  "actionLimit": "Выберите до 4 ярлыков",
   "@@locale": "ru",
 
   "appName": "Lumaris",
