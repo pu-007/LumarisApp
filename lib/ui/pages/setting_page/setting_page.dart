@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import '../../components/page_app_bar.dart';
-import 'action_page.dart';
 import '../../components/settings_group.dart';
 import '../../theme/app_theme_color.dart';
 
@@ -110,11 +109,7 @@ class _SettingPageState extends ConsumerState<SettingPage> {
                       leading: const Icon(CupertinoIcons.square_grid_2x2),
                       title: Text(context.l10n.shortcuts),
                       showChevron: true,
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const ActionPage(),
-                        ),
-                      ),
+                      onTap: () => AppRouter.push(AppRoutes.actions),
                     ),
                     if (PlatformUtils.isMobile) _buildPermissionTile(context),
                     if (PlatformUtils.isDesktop && !PlatformUtils.isMacOS)

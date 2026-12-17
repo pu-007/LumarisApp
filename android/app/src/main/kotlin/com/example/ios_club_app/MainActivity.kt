@@ -21,6 +21,8 @@ import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 class MainActivity : FlutterActivity() {
+    override fun getInitialRoute(): String = "/"
+
     private var actions: ActionBridge? = null
 
     override fun onNewIntent(intent: Intent) {

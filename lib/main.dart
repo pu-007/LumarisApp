@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:display_mode/display_mode.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:feedback_sdk/feedback_sdk.dart';
-import 'features/actions/action_host.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ios_club_app/features/basic/services/basic_http_client_manager.dart';
@@ -39,6 +38,8 @@ import 'package:ios_club_app/core/extensions/localization_extensions.dart';
 import 'package:ios_club_app/core/services/app_locale_service.dart';
 import 'package:ios_club_app/state/schedule_layout_defaults.dart';
 import 'package:ios_club_app/l10n/app_localizations.dart';
+
+import 'features/actions/action_host.dart';
 
 void main() async {
   PerfTracer.reset();

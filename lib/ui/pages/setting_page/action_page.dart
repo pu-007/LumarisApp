@@ -12,6 +12,7 @@ import '../../../features/actions/action_channel.dart';
 import '../../../features/actions/action_executor.dart';
 import '../../../features/actions/action_settings.dart';
 import '../../../features/actions/app_action.dart';
+import '../../../routes/router.dart';
 import '../../../state/tile_edit_notifier.dart';
 import '../../components/page_app_bar.dart';
 import '../../components/settings_group.dart';
@@ -25,12 +26,17 @@ class ActionPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final android = PlatformUtils.isAndroid;
+    if (!android &&
+        section != ActionSection.all &&
+        section != ActionSection.detail) {
+      return const ActionPage();
+    }
     final text = context.l10n;
     final registry = ref.watch(actionsProvider);
     final settings = ref.watch(actionSettingsProvider);
     final tileState = ref.watch(tileEditControllerProvider);
     final action = registry[id];
-    final android = PlatformUtils.isAndroid;
     final titles = {
       ActionSection.all: text.shortcuts,
       ActionSection.menu: text.actionMenu,
@@ -42,11 +48,13 @@ class ActionPage extends ConsumerWidget {
       if (context.mounted) McFeedback.showMessage(context, message: message);
     }
 
-    Future<void> save(ActionSettings next) async {
+    Future<bool> save(ActionSettings next) async {
       try {
         await ref.read(actionSettingsProvider.notifier).save(next);
+        return true;
       } catch (_) {
         feedback(text.saveFailedRetry);
+        return false;
       }
     }
 
@@ -55,11 +63,14 @@ class ActionPage extends ConsumerWidget {
           leading: Icon(icon),
           title: Text(item?.title(text) ?? titles[target]!),
           showChevron: true,
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute<void>(
-              builder: (_) => ActionPage(section: target, id: item?.id),
-            ),
+          onTap: () => AppRouter.push(
+            Uri(
+              path: AppRoutes.actions,
+              queryParameters: {
+                'section': target.name,
+                if (item != null) 'id': item.id,
+              },
+            ).toString(),
           ),
         );
     Widget toggle(
@@ -108,10 +119,10 @@ class ActionPage extends ConsumerWidget {
 
     Future<void> bind(int index, String choice) async {
       final current = ref.read(actionSettingsProvider);
-      await save(
+      final saved = await save(
         current.changed('slots', current.slots.toList()..[index] = choice),
       );
-      if (choice.isNotEmpty) {
+      if (saved && choice.isNotEmpty) {
         await ActionChannel.request(
           'tile',
           '$index',
@@ -121,7 +132,7 @@ class ActionPage extends ConsumerWidget {
     }
 
     Future<void> choose(int? index) async {
-      final choice = await showModalBottomSheet<String>(
+      final choice = await showMcBottomSheet<String>(
         context: context,
         builder: (sheet) => SafeArea(
           child: ListView(

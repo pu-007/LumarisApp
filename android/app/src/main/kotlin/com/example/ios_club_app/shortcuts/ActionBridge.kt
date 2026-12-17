@@ -35,7 +35,7 @@ internal fun Context.actionIntent(id: String, source: String): Intent {
 class ActionBridge(private val host: MainActivity, engine: FlutterEngine) {
     private val channel = MethodChannel(engine.dartExecutor.binaryMessenger, "lumaris/actions")
     private val prefs = host.actionPrefs()
-    private val manager = host.getSystemService(ShortcutManager::class.java)
+    private val manager by lazy { requireNotNull(host.getSystemService(ShortcutManager::class.java)) }
     private var ready = false
     private var pending: Map<String, String>? = null
 
@@ -109,7 +109,7 @@ class ActionPicker : Activity() {
             .setItems(labels) { _, index ->
                 val target = actionIntent(ids[index], "external")
                 val response = if (Build.VERSION.SDK_INT >= 26) {
-                    getSystemService(ShortcutManager::class.java).createShortcutResultIntent(
+                    getSystemService(ShortcutManager::class.java)?.createShortcutResultIntent(
                         ShortcutInfo.Builder(this, "external.${ids[index]}").setShortLabel(labels[index])
                             .setIcon(Icon.createWithResource(this, R.mipmap.ic_launcher)).setIntent(target).build()
                     ) ?: Intent()

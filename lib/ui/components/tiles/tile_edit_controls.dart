@@ -2,10 +2,11 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../features/actions/action_executor.dart';
 import 'package:ios_club_app/core/extensions/localization_extensions.dart';
 import 'package:ios_club_app/state/tile_edit_notifier.dart';
 import 'package:ios_club_app/ui/components/empty_widget.dart';
+
+import '../../../features/actions/action_executor.dart';
 
 /// Controls for entering and exiting tile edit mode
 class TileEditControls extends ConsumerWidget {
@@ -156,7 +157,7 @@ class AvailableTilesList extends ConsumerWidget {
           leading: Icon(CupertinoIcons.add, color: context.mc.colors.success),
           title: Text(context.l10n.moreFunctions),
           onTap: () async {
-            final id = await showModalBottomSheet<String>(
+            final id = await showMcBottomSheet<String>(
               context: context,
               builder: (sheet) => SafeArea(
                 child: ListView(

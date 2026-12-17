@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/services/prefs_service.dart';
 import '../../core/utils/app_logger.dart';
+import '../../state/prefs_keys.dart';
 import '../../state/school_store.dart';
 import '../../state/user_store.dart';
 import '../education/apis/link_api.dart';
@@ -20,6 +21,7 @@ List<AppAction> schoolActions(
     final uri = Uri.tryParse(link.url);
     if (school.isEmpty ||
         link.key.isEmpty ||
+        link.name.trim().isEmpty ||
         uri == null ||
         uri.host.isEmpty ||
         uri.userInfo.isNotEmpty ||
@@ -30,6 +32,7 @@ List<AppAction> schoolActions(
         .encode(utf8.encode(jsonEncode([school, link.key])))
         .replaceAll('=', '');
     final id = 'tool.$key';
+    if (id.length > 512) continue;
     actions[id] = AppAction(
       id,
       (_) => link.name,
@@ -44,17 +47,23 @@ List<AppAction> schoolActions(
 }
 
 final schoolLinksProvider = FutureProvider<List<CategoryModel>>((ref) async {
-  final school = ref.watch(schoolStoreProvider).school?.code;
-  final user = ref.watch(userStoreProvider);
+  final school = ref.watch(
+    schoolStoreProvider.select((value) => value.school?.code),
+  );
+  final account = ref.watch(
+    userStoreProvider.select(
+      (value) => value.isLogin ? value.userData?.studentId ?? '' : null,
+    ),
+  );
   if (school == null) return [];
-  if (!user.isLogin) return cachedSchoolLinks(school);
+  if (account == null) return cachedSchoolLinks(school);
   var active = true;
   ref.onDispose(() => active = false);
   try {
     final links = await LinkApi.getLinks(propagateError: true);
     if (active) {
       await PrefsService.instance.setString(
-        'actions.tools.$school',
+        PrefsKeys.actionTools(school),
         jsonEncode(links),
       );
     }
@@ -67,7 +76,7 @@ final schoolLinksProvider = FutureProvider<List<CategoryModel>>((ref) async {
 
 List<CategoryModel> cachedSchoolLinks(String school) {
   try {
-    final data = PrefsService.instance.getString('actions.tools.$school');
+    final data = PrefsService.instance.getString(PrefsKeys.actionTools(school));
     if (data != null) {
       return (jsonDecode(data) as List)
           .map((entry) => CategoryModel.fromJson(entry))

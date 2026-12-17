@@ -43,8 +43,12 @@ class ActionExecutor {
       }
       final requested = ref.read(actionsProvider)[id];
       if (requested == null) return ActionResult.unavailable;
+      final verifyAfterLogin =
+          requested.access == ActionAccess.sensitive &&
+          settings.account == null;
       if (external &&
-          (!settings.external || requested.access == ActionAccess.internal)) {
+          (!settings.external ||
+              (!verifyAfterLogin && !settings.granted(requested)))) {
         return ActionResult.denied;
       }
       if (requested.login && !ref.read(userStoreProvider).isLogin) {

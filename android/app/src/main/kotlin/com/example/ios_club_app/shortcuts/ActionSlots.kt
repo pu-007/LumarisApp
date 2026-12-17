@@ -31,7 +31,8 @@ abstract class ActionSlot(private val index: Int) : TileService() {
 
         fun request(context: Context, slot: Int, title: String): Boolean {
             if (Build.VERSION.SDK_INT < 33 || slot !in slots.indices) return false
-            context.getSystemService(StatusBarManager::class.java).requestAddTileService(
+            val manager = context.getSystemService(StatusBarManager::class.java) ?: return false
+            manager.requestAddTileService(
                 ComponentName(context, slots[slot]), title, Icon.createWithResource(context, R.drawable.action_tile), context.mainExecutor
             ) { }
             return true

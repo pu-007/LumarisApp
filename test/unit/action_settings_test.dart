@@ -12,7 +12,7 @@ void main() {
   final payment = actions['payment']!;
   final qr = actions['payment.qrcode']!;
 
-  test('should preserve order without overlap when sizes and widths vary', () {
+  test('should_preserve_order_without_overlap_when_sizes_and_widths_vary', () {
     for (final width in [220.0, 320.0, 568.0, 800.0]) {
       final rects = packActions([
         ...ActionSize.values,
@@ -25,7 +25,7 @@ void main() {
     }
   });
 
-  test('should isolate tools when the school or destination changes', () {
+  test('should_isolate_tools_when_school_or_destination_changes', () {
     List<AppAction> tools(String school, String url) => schoolActions(school, [
       CategoryModel(
         key: '1',
@@ -44,7 +44,7 @@ void main() {
   });
 
   test(
-    'should expose only unique explicit routes when registering actions',
+    'should_expose_only_unique_explicit_routes_when_registering_actions',
     () {
       expect(actions.length, builtInActions.length);
       expect(
@@ -62,7 +62,7 @@ void main() {
     },
   );
 
-  test('should enforce both gates when a payment action is requested', () {
+  test('should_enforce_both_gates_when_payment_is_requested', () {
     expect(settings.allows(payment), isTrue);
     expect(settings.allows(qr), isFalse);
     final allowed = settings.authorize(qr, true);
@@ -75,7 +75,7 @@ void main() {
     );
   });
 
-  test('should recover defaults when saved sizes or slots are invalid', () {
+  test('should_recover_defaults_when_saved_sizes_or_slots_are_invalid', () {
     expect(settings.changed('slots', ['oops']).slots, [
       'payment.qrcode',
       '',

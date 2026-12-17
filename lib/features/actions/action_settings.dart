@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/services/prefs_service.dart';
 import '../../core/utils/app_logger.dart';
+import '../../state/prefs_keys.dart';
 import '../../state/school_store.dart';
 import '../../state/user_store.dart';
 import 'app_action.dart';
@@ -71,8 +72,6 @@ class ActionSettings {
 }
 
 class ActionSettingsStore extends Notifier<ActionSettings> {
-  static const _key = 'appActions.v1';
-
   @override
   ActionSettings build() {
     final school =
@@ -80,7 +79,7 @@ class ActionSettingsStore extends Notifier<ActionSettings> {
     final user = ref.watch(userStoreProvider);
     final account = user.isLogin ? user.userData?.studentId : null;
     try {
-      final data = PrefsService.instance.getString(_key);
+      final data = PrefsService.instance.getString(PrefsKeys.appActions);
       return ActionSettings(
         school,
         account,
@@ -98,7 +97,7 @@ class ActionSettingsStore extends Notifier<ActionSettings> {
     state = next;
     try {
       if (!await PrefsService.instance.setString(
-        _key,
+        PrefsKeys.appActions,
         jsonEncode(next._data),
       )) {
         throw StateError('App Actions');

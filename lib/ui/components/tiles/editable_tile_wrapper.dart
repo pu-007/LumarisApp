@@ -1,13 +1,19 @@
 import 'dart:async';
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show
+        CupertinoActionSheet,
+        CupertinoActionSheetAction,
+        CupertinoIcons,
+        showCupertinoModalPopup;
 import 'package:material_ui/material_ui.dart';
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../state/tile_edit_notifier.dart';
+import '../../../core/extensions/localization_extensions.dart';
 import '../../../features/actions/action_settings.dart';
 import '../../../features/actions/app_action.dart';
+import '../../../state/tile_edit_notifier.dart';
 
 /// Wrapper for tiles that adds edit mode functionality
 class EditableTileWrapper extends ConsumerStatefulWidget {
@@ -36,6 +42,46 @@ class _EditableTileWrapperState extends ConsumerState<EditableTileWrapper>
   late AnimationController _jiggleController;
   late Animation<double> _jiggleAnimation;
   Timer? _jiggleDelayTimer;
+
+  Future<void> _chooseSize(AppAction action) async {
+    final current = ref.read(actionSettingsProvider).size(action);
+    final brightness = context.mc.colors.brightness;
+    final size = await showCupertinoModalPopup<ActionSize>(
+      context: context,
+      builder: (popup) => MediaQuery(
+        data: MediaQuery.of(popup).copyWith(platformBrightness: brightness),
+        child: CupertinoActionSheet(
+          title: Text(action.title(context.l10n)),
+          actions: [
+            for (final option in action.sizes)
+              CupertinoActionSheetAction(
+                isDefaultAction: option == current,
+                onPressed: () => Navigator.pop(popup, option),
+                child: Text(option.label),
+              ),
+          ],
+          cancelButton: CupertinoActionSheetAction(
+            onPressed: () => Navigator.pop(popup),
+            child: Text(context.l10n.cancel),
+          ),
+        ),
+      ),
+    );
+    if (!mounted || size == null || size == current) return;
+    try {
+      await ref
+          .read(actionSettingsProvider.notifier)
+          .save(
+            ref
+                .read(actionSettingsProvider)
+                .changed('size:${action.id}', size.name),
+          );
+    } catch (_) {
+      if (mounted) {
+        McFeedback.showMessage(context, message: context.l10n.saveFailedRetry);
+      }
+    }
+  }
 
   @override
   void initState() {
@@ -129,21 +175,11 @@ class _EditableTileWrapperState extends ConsumerState<EditableTileWrapper>
             Positioned(
               right: 0,
               bottom: 0,
-              child: PopupMenuButton<ActionSize>(
+              child: IconButton(
                 padding: EdgeInsets.zero,
+                tooltip: ref.watch(actionSettingsProvider).size(action).label,
                 icon: const Icon(CupertinoIcons.resize, size: 18),
-                initialValue: ref.watch(actionSettingsProvider).size(action),
-                onSelected: (size) => ref
-                    .read(actionSettingsProvider.notifier)
-                    .save(
-                      ref
-                          .read(actionSettingsProvider)
-                          .changed('size:${action.id}', size.name),
-                    ),
-                itemBuilder: (context) => [
-                  for (final size in action.sizes)
-                    PopupMenuItem(value: size, child: Text(size.label)),
-                ],
+                onPressed: () => _chooseSize(action),
               ),
             ),
         ],
