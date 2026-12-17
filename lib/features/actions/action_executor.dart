@@ -22,7 +22,7 @@ final actionsProvider = Provider<Map<String, AppAction>>((ref) {
   };
 });
 
-enum ActionResult { opened, cancelled, denied, unavailable, failed }
+enum ActionResult { opened, cancelled, denied, unavailable, failed, active }
 
 final actionExecutorProvider = Provider(ActionExecutor.new);
 
@@ -32,17 +32,19 @@ class ActionExecutor {
   bool _loggingIn = false;
 
   Future<ActionResult> run(String id, ActionSource source) async {
-    if (_loggingIn) return ActionResult.cancelled;
+    if (_loggingIn) return ActionResult.active;
     try {
       final router = ref.read(appRouterProvider);
-      final settings = ref.read(actionSettingsProvider);
       final external = source == ActionSource.external;
+      if (external && !ref.read(actionSettingsProvider).external)
+        return ActionResult.denied;
       if (id.startsWith('tool.') &&
           !ref.read(actionsProvider).containsKey(id)) {
         await ref.read(schoolLinksProvider.future);
       }
       final requested = ref.read(actionsProvider)[id];
       if (requested == null) return ActionResult.unavailable;
+      final settings = ref.read(actionSettingsProvider);
       final verifyAfterLogin =
           requested.access == ActionAccess.sensitive &&
           settings.account == null;
@@ -84,10 +86,21 @@ class ActionExecutor {
       final route = tileQr
           ? '${AppRoutes.paymentQrCode}?from=tile'
           : action.route!;
+      if (source != ActionSource.home &&
+          (router.state.uri.path == route ||
+              (id == 'payment.qrcode' &&
+                  router.state.uri.path == AppRoutes.quickPayment))) {
+        return ActionResult.active;
+      }
       if (source == ActionSource.launcher) {
         router.go(AppRoutes.home);
       }
-      await router.push<void>(route);
+      await router.push<void>(
+        route,
+        extra: source != ActionSource.home && id == 'payment.qrcode'
+            ? source
+            : null,
+      );
       return ActionResult.opened;
     } catch (error, stack) {
       AppLogger.error('快捷功能执行失败', error: error, stackTrace: stack);

@@ -40,13 +40,14 @@ class ActionBridge(private val host: MainActivity, engine: FlutterEngine) {
     private var pending: Map<String, String>? = null
 
     init {
-        receive(host.intent)
+        if (host.intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) receive(host.intent)
         channel.setMethodCallHandler { call, result ->
             try {
                 when (call.method) {
+                    "initialPayment" -> result.success(pending?.takeIf { it["id"] == "payment.qrcode" })
                     "ready" -> {
                         ready = true
-                        result.success(pending)
+                        result.success(pending?.takeUnless { it["request"] == call.arguments })
                         pending = null
                     }
                     "sync" -> {
@@ -83,12 +84,13 @@ class ActionBridge(private val host: MainActivity, engine: FlutterEngine) {
         .setIntent(host.actionIntent(id, "launcher"))
 
     fun receive(intent: Intent) {
-        if (intent.action != Intent.ACTION_VIEW || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        if (intent.action != Intent.ACTION_VIEW) return
         val id = Regex("lumaris://action/([A-Za-z0-9_.-]{1,512})").matchEntire(intent.dataString.orEmpty())?.groupValues?.get(1) ?: return
         val source = intent.getStringExtra("source")
         val proof = intent.getStringExtra("proof")
         val trusted = source in setOf("launcher", "control") && proof != null && proof == prefs.getString("$source:$id", null)
-        val request = mapOf("id" to id, "source" to if (trusted) source!! else "external")
+        val request = mapOf("id" to id, "source" to if (trusted) source!! else "external", "request" to UUID.randomUUID().toString())
+        host.intent = Intent(Intent.ACTION_MAIN)
         if (ready) channel.invokeMethod("open", request) else pending = request
     }
 

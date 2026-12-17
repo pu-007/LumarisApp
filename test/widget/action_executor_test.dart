@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ios_club_app/core/services/prefs_service.dart';
 import 'package:ios_club_app/features/actions/action_executor.dart';
+import 'package:ios_club_app/features/actions/action_host.dart';
 import 'package:ios_club_app/features/actions/action_settings.dart';
 import 'package:ios_club_app/features/actions/app_action.dart';
 import 'package:ios_club_app/features/education/models/user_data.dart';
@@ -106,6 +107,8 @@ void main() {
     const id = 'payment.qrcode';
     final qr = container.read(actionsProvider)[id]!;
     final store = container.read(actionSettingsProvider.notifier);
+    const requestData = {'request': 'cold', 'id': id, 'source': 'external'};
+    expect(ActionHost.startPayment(container, requestData), isNull);
     Future<ActionResult> request() => executor.run(id, ActionSource.external);
     final cancelled = request();
     await tester.pumpAndSettle();
@@ -126,6 +129,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(await pending, ActionResult.opened);
     user.login('second');
+    expect(ActionHost.startPayment(container, requestData), isNull);
     expect(await request(), ActionResult.denied);
     user.login('first');
     expect(container.read(actionSettingsProvider).allows(qr), isTrue);

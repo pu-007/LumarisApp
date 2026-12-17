@@ -6,21 +6,53 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/extensions/localization_extensions.dart';
 import '../../core/utils/app_logger.dart';
+import '../../routes/router.dart';
+import '../../state/user_store.dart';
 import 'action_channel.dart';
 import 'action_executor.dart';
 import 'action_settings.dart';
 import 'app_action.dart';
 
 class ActionHost extends ConsumerStatefulWidget {
-  const ActionHost({required this.child, super.key});
+  const ActionHost({required this.child, this.initialRequest, super.key});
   final Widget child;
+  final String? initialRequest;
+
+  static String? startPayment(
+    ProviderContainer container,
+    Map<String, String>? request,
+  ) {
+    final token = request?['request'];
+    if (token == null ||
+        request?['id'] != 'payment.qrcode' ||
+        !container.read(userStoreProvider).isLogin) {
+      return null;
+    }
+    final action = container.read(actionsProvider)['payment.qrcode'];
+    final source = _source(request?['source']);
+    if (action == null ||
+        (source == ActionSource.external &&
+            !container.read(actionSettingsProvider).allows(action))) {
+      return null;
+    }
+    final router = container.read(appRouterProvider);
+    router.go(AppRoutes.quickPayment, extra: source);
+    return token;
+  }
+
+  static ActionSource _source(Object? value) => switch (value) {
+    'launcher' => ActionSource.launcher,
+    'control' => ActionSource.control,
+    _ => ActionSource.external,
+  };
   @override
   ConsumerState<ActionHost> createState() => _ActionHostState();
 }
 
 class _ActionHostState extends ConsumerState<ActionHost> {
   static const channel = ActionChannel.channel;
-  final active = <String>{};
+  int _sequence = 0;
+  String? _dispatching;
   @override
   void initState() {
     super.initState();
@@ -30,7 +62,7 @@ class _ActionHostState extends ConsumerState<ActionHost> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       try {
-        await open(await channel.invokeMethod('ready'));
+        await open(await channel.invokeMethod('ready', widget.initialRequest));
       } on PlatformException catch (error) {
         AppLogger.warning('快捷入口初始化失败: $error');
       }
@@ -40,25 +72,35 @@ class _ActionHostState extends ConsumerState<ActionHost> {
   Future<void> open(dynamic request) async {
     if (!mounted || request is! Map || request['id'] is! String) return;
     final String id = request['id'];
-    if (!active.add(id)) return;
-    final source = switch (request['source']) {
-      'launcher' => ActionSource.launcher,
-      'control' => ActionSource.control,
-      _ => ActionSource.external,
-    };
+    if (_dispatching == id) return;
+    _dispatching = id;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _dispatching = null);
+    WidgetsBinding.instance.scheduleFrame();
+    final source = ActionHost._source(request['source']);
+    final sequence = ++_sequence;
     final result = await ref.read(actionExecutorProvider).run(id, source);
-    active.remove(id);
     if (!mounted) return;
-    if (active.isEmpty &&
+    if (result == ActionResult.active) {
+      if (sequence == _sequence) _sequence--;
+      return;
+    }
+    if (sequence == _sequence &&
         (source == ActionSource.external || source == ActionSource.control) &&
         (result == ActionResult.opened || result == ActionResult.cancelled)) {
-      await channel.invokeMethod<bool>('background');
+      await ActionChannel.background();
       return;
     }
     if (result != ActionResult.opened && result != ActionResult.cancelled) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.actionUnavailable)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(switch (result) {
+            ActionResult.denied =>
+              '${context.l10n.permissionDenied} · ${context.l10n.actionAllow}',
+            ActionResult.failed => context.l10n.loadFailed,
+            _ => context.l10n.actionUnavailable,
+          }),
+        ),
+      );
     }
   }
 

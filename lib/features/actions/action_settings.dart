@@ -75,9 +75,17 @@ class ActionSettingsStore extends Notifier<ActionSettings> {
   @override
   ActionSettings build() {
     final school =
-        ref.watch(schoolStoreProvider).school?.code.toUpperCase() ?? '';
-    final user = ref.watch(userStoreProvider);
-    final account = user.isLogin ? user.userData?.studentId : null;
+        ref.watch(
+          schoolStoreProvider.select(
+            (state) => state.school?.code.toUpperCase(),
+          ),
+        ) ??
+        '';
+    final account = ref.watch(
+      userStoreProvider.select(
+        (state) => state.isLogin ? state.userData?.studentId : null,
+      ),
+    );
     try {
       final data = PrefsService.instance.getString(PrefsKeys.appActions);
       return ActionSettings(
@@ -92,7 +100,9 @@ class ActionSettingsStore extends Notifier<ActionSettings> {
   }
 
   Future<void> save(ActionSettings next) async {
-    if (next.school != state.school || next.account != state.account) return;
+    if (next.school != state.school || next.account != state.account) {
+      throw StateError('Action identity changed');
+    }
     final previous = state;
     state = next;
     try {
