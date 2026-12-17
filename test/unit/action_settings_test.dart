@@ -12,6 +12,41 @@ void main() {
   final payment = actions['payment']!;
   final qr = actions['payment.qrcode']!;
 
+  test('should_default_to_browser_only_for_xauat_campus_destinations', () {
+    AppAction tool(String url, {String school = 'XAUAT'}) =>
+        schoolActions(school, [
+          CategoryModel(
+            key: 'campus',
+            name: '校内',
+            icon: '',
+            index: 0,
+            links: [LinkModel(key: 'tool', name: '入口', url: url, index: 0)],
+          ),
+        ]).single;
+    for (final url in [
+      'https://swjw.xauat.edu.cn/student/login',
+      'https://gmis.xauat.edu.cn/pyxx/',
+      'http://catalog.lib.xauat.edu.cn/reader/login.php',
+      'https://libspace.xauat.edu.cn/h5/',
+      'https://xauat.edu.cn/',
+      'http://10.99.144.34/',
+    ]) {
+      final action = tool(url);
+      expect(settings.inBrowser(action), isTrue, reason: url);
+      expect(settings.browser(action, false).inBrowser(action), isFalse);
+      expect(settings.allows(action), isFalse);
+      expect(settings.inBrowser(tool(url, school: 'OTHER')), isFalse);
+    }
+    for (final url in [
+      'https://campus.example/?next=xauat.edu.cn',
+      'https://notxauat.edu.cn',
+      'https://xauat.edu.cn.example.org',
+      'http://10.99.144.35',
+    ]) {
+      expect(settings.inBrowser(tool(url)), isFalse, reason: url);
+    }
+  });
+
   test('should_isolate_browser_preferences_when_tool_targets_change', () {
     AppAction seat(String school, String url) => schoolActions(school, [
       CategoryModel(

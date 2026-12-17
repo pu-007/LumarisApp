@@ -10,6 +10,7 @@ import '../../core/utils/app_logger.dart';
 import '../../state/prefs_keys.dart';
 import '../../state/school_store.dart';
 import '../../state/user_store.dart';
+import '../basic/models/school.dart';
 import '../education/apis/link_api.dart';
 import '../education/models/link_model.dart';
 import 'app_action.dart';
@@ -51,10 +52,10 @@ List<AppAction> schoolActions(
           ? emoji
           : null,
       preferBrowser:
-          school.toUpperCase() == 'XAUAT' &&
-          seats &&
-          uri.scheme == 'https' &&
-          (uri.host == 'xauat.edu.cn' || uri.host.endsWith('.xauat.edu.cn')),
+          school.toUpperCase() == School.defaultCode &&
+          (uri.host == 'xauat.edu.cn' ||
+              uri.host.endsWith('.xauat.edu.cn') ||
+              uri.host == '10.99.144.34'),
       login: true,
       target: uri,
       access: ActionAccess.schoolTool,
