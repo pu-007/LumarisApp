@@ -16,10 +16,17 @@ import android.widget.FrameLayout
 import android.widget.RemoteViews
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import com.example.ios_club_app.shortcuts.ActionBridge
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 class MainActivity : FlutterActivity() {
+    private var actions: ActionBridge? = null
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        actions?.receive(intent)
+    }
 
     companion object {
         private const val TAG = "MainActivity"
@@ -46,6 +53,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         WidgetSettingsChannel.register(flutterEngine, this)
+        actions = ActionBridge(this, flutterEngine)
     }
 
     override fun onResume() {
@@ -66,6 +74,7 @@ class MainActivity : FlutterActivity() {
         // 引擎可能在配置变更 / 缓存场景下复用，但 Activity 销毁后渠道已无法投递事件，
         // 这里主动释放引用，避免回调时对着失效引擎打印错误。
         WidgetSettingsChannel.release()
+        actions?.close()
         super.onDestroy()
     }
 
