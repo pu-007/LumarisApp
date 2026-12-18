@@ -75,10 +75,11 @@ class ActionBridge(private val host: MainActivity, engine: FlutterEngine) {
     private val handler = Handler(Looper.getMainLooper())
     private var pinResult: MethodChannel.Result? = null
     private var pinReceiver: BroadcastReceiver? = null
-    private var pinId: String? = null
+    private var newPinId: String? = null
     private val checkPin = Runnable {
         if (pinResult != null && Build.VERSION.SDK_INT >= 26) {
-            finishPin(runCatching { manager.pinnedShortcuts.any { it.id == pinId } }.getOrDefault(false))
+            val id = newPinId
+            finishPin(id != null && runCatching { manager.pinnedShortcuts.any { it.id == id } }.getOrDefault(false))
         }
     }
 
@@ -151,7 +152,8 @@ class ActionBridge(private val host: MainActivity, engine: FlutterEngine) {
         ContextCompat.registerReceiver(host, receiver, IntentFilter(action), ContextCompat.RECEIVER_NOT_EXPORTED)
         pinReceiver = receiver
         pinResult = result
-        pinId = id
+        val alreadyPinned = runCatching { manager.pinnedShortcuts.any { it.id == id } }.getOrDefault(true)
+        newPinId = if (alreadyPinned) null else id
         try {
             val callback = PendingIntent.getBroadcast(host, 0, Intent(action).setPackage(host.packageName),
                 PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE)
@@ -175,7 +177,7 @@ class ActionBridge(private val host: MainActivity, engine: FlutterEngine) {
         pinReceiver = null
         pinResult?.success(success)
         pinResult = null
-        pinId = null
+        newPinId = null
     }
 
     fun receive(intent: Intent) {
