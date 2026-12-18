@@ -4,6 +4,7 @@ import 'package:ios_club_app/core/models/tile_configuration.dart';
 import 'package:ios_club_app/core/services/prefs_service.dart';
 import 'package:ios_club_app/features/actions/school_actions.dart';
 import 'package:ios_club_app/features/education/models/link_model.dart';
+import 'package:ios_club_app/features/system/tile_service.dart';
 import 'package:ios_club_app/state/tile_edit_notifier.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -111,42 +112,69 @@ void main() {
       },
     );
 
+    for (final editing in [false, true]) {
+      test(
+        editing
+            ? 'should_apply_late_reservation_only_after_leaving_edit_mode'
+            : 'should_append_reservation_when_directory_arrives_after_five_defaults',
+        () async {
+          var links = <CategoryModel>[];
+          final scope = ProviderContainer(
+            overrides: [schoolLinksProvider.overrideWith((ref) async => links)],
+          );
+          addTearDown(scope.dispose);
+          final store = scope.read(tileEditControllerProvider.notifier);
+          await waitForLoad();
+          expect(store.visibleTiles, hasLength(5));
+          if (editing) await store.toggleEditMode();
+          links = const [
+            CategoryModel(
+              key: 'campus',
+              name: '校园',
+              icon: '',
+              index: 0,
+              links: [
+                LinkModel(
+                  key: 'seat',
+                  name: '图书馆座位预约',
+                  url: 'https://libspace.xauat.edu.cn/h5/',
+                  index: 0,
+                ),
+              ],
+            ),
+          ];
+          await scope.refresh(schoolLinksProvider.future);
+          await scope.refresh(schoolLinksProvider.future);
+          if (editing) {
+            expect(store.visibleTiles, hasLength(5));
+            await store.toggleEditMode();
+          }
+          expect(store.visibleTiles.map((tile) => tile.id), [
+            '饭卡',
+            '校车',
+            '电费',
+            'tools',
+            'map',
+            schoolActionId('XAUAT', 'seat'),
+          ]);
+        },
+      );
+    }
+
     test(
-      'should_append_reservation_when_directory_arrives_after_five_defaults',
+      'should_keep_migrated_tiles_when_hiding_payment_from_detail',
       () async {
-        var links = <CategoryModel>[];
-        final scope = ProviderContainer(
-          overrides: [schoolLinksProvider.overrideWith((ref) async => links)],
-        );
+        final scope = ProviderContainer();
         addTearDown(scope.dispose);
         final store = scope.read(tileEditControllerProvider.notifier);
-        await waitForLoad();
-        expect(store.visibleTiles, hasLength(5));
-        links = const [
-          CategoryModel(
-            key: 'campus',
-            name: '校园',
-            icon: '',
-            index: 0,
-            links: [
-              LinkModel(
-                key: 'seat',
-                name: '图书馆座位预约',
-                url: 'https://libspace.xauat.edu.cn/h5/',
-                index: 0,
-              ),
-            ],
-          ),
-        ];
-        await scope.refresh(schoolLinksProvider.future);
-        await scope.refresh(schoolLinksProvider.future);
+        await store.reload();
+        await TileService.removeTile('饭卡');
+        await store.reload();
         expect(store.visibleTiles.map((tile) => tile.id), [
-          '饭卡',
           '校车',
           '电费',
           'tools',
           'map',
-          schoolActionId('XAUAT', 'seat'),
         ]);
       },
     );

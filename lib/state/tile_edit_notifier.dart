@@ -7,6 +7,7 @@ import 'package:ios_club_app/core/utils/platform_utils.dart';
 import 'package:ios_club_app/features/system/tile_service.dart';
 import 'package:ios_club_app/state/app_states.dart';
 
+import '../core/utils/app_logger.dart';
 import '../features/actions/action_executor.dart';
 import '../features/actions/action_settings.dart';
 import '../features/actions/app_action.dart';
@@ -38,6 +39,7 @@ final tileEditControllerProvider =
 
 class TileEditNotifier extends Notifier<TileEditState> {
   Timer? _inactivityTimer;
+  bool _disposed = false;
   static const Duration _inactivityDuration = Duration(seconds: 30);
 
   TileConfigurationReader get _readConfigurations =>
@@ -49,15 +51,22 @@ class TileEditNotifier extends Notifier<TileEditState> {
 
   @override
   TileEditState build() {
-    ref.onDispose(_cancelInactivityTimer);
+    ref.onDispose(() {
+      _disposed = true;
+      _cancelInactivityTimer();
+    });
     ref.listen(actionsProvider, (_, actions) {
-      if (!state.isLoading && !state.isEditMode) _applyDefaults(actions);
+      if (!state.isLoading && !state.isEditMode)
+        unawaited(_applyDefaults(actions));
     });
     Future<void>.microtask(_loadConfiguration);
-    return TileEditState(config: TileConfigurationList.defaultConfig());
+    return TileEditState(
+      config: TileConfigurationList.defaultConfig(),
+      isLoading: true,
+    );
   }
 
-  void _applyDefaults(Map<String, AppAction> actions) {
+  Future<void> _applyDefaults(Map<String, AppAction> actions) async {
     final tiles = state.config.configurations;
     const ids = ['payment', 'bus', 'electricity', 'tools', 'map'];
     if (!ids.every(actions.containsKey)) return;
@@ -112,6 +121,11 @@ class TileEditNotifier extends Notifier<TileEditState> {
         ],
       ),
     );
+    try {
+      await _saveConfiguration();
+    } catch (error) {
+      AppLogger.warning('保存首页默认布局失败: $error');
+    }
   }
 
   bool get isEditMode => state.isEditMode;
@@ -119,9 +133,11 @@ class TileEditNotifier extends Notifier<TileEditState> {
   bool get isLoading => state.isLoading;
 
   Future<void> _loadConfiguration() async {
+    if (_disposed) return;
     try {
       state = state.copyWith(isLoading: true);
       var loadedConfig = await _readConfigurations();
+      if (_disposed) return;
 
       final availableTiles = _readAvailableTiles();
       final existingIds = loadedConfig.configurations.map((t) => t.id).toSet();
@@ -147,22 +163,24 @@ class TileEditNotifier extends Notifier<TileEditState> {
       if (hasChanges) {
         loadedConfig = loadedConfig.copyWith(configurations: newConfigs);
         await _saveConfigurations(loadedConfig);
+        if (_disposed) return;
       }
 
-      state = state.copyWith(config: loadedConfig);
-      _applyDefaults(ref.read(actionsProvider));
+      state = state.copyWith(config: loadedConfig, isLoading: false);
+      await _applyDefaults(ref.read(actionsProvider));
     } catch (_) {
-      state = state.copyWith(config: TileConfigurationList.defaultConfig());
-    } finally {
-      state = state.copyWith(isLoading: false);
+      if (!_disposed) {
+        state = state.copyWith(
+          config: TileConfigurationList.defaultConfig(),
+          isLoading: false,
+        );
+      }
     }
   }
 
   Future<void> toggleEditMode() async {
     if (state.isEditMode) {
-      await _saveConfiguration();
-      state = state.copyWith(isEditMode: false);
-      _cancelInactivityTimer();
+      await forceExitEditMode();
     } else {
       state = state.copyWith(isEditMode: true);
 
@@ -240,8 +258,10 @@ class TileEditNotifier extends Notifier<TileEditState> {
   Future<void> forceExitEditMode() async {
     if (state.isEditMode) {
       await _saveConfiguration();
+      if (_disposed) return;
       state = state.copyWith(isEditMode: false);
       _cancelInactivityTimer();
+      await _applyDefaults(ref.read(actionsProvider));
     }
   }
 
