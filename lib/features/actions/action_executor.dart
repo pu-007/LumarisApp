@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/utils/app_logger.dart';
@@ -121,7 +122,13 @@ class ActionExecutor {
                   router.state.uri.path == AppRoutes.quickPayment))) {
         return ActionResult.active;
       }
-      if (source == ActionSource.launcher) {
+      final fromDetailToBranch =
+          source != ActionSource.home &&
+          router.routerDelegate.currentConfiguration.matches.lastOrNull
+              is! ShellRouteMatch &&
+          router.configuration.findMatch(Uri.parse(route)).matches.lastOrNull
+              is ShellRouteMatch;
+      if (source == ActionSource.launcher || fromDetailToBranch) {
         router.go(AppRoutes.home);
       }
       await router.push<void>(

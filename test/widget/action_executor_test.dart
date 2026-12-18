@@ -28,6 +28,82 @@ class _User extends UserStore {
 
 void main() {
   testWidgets(
+    'should_open_a_branch_from_a_detail_without_duplicating_the_shell',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await PrefsService.init();
+      final root = GlobalKey<NavigatorState>();
+      final router = GoRouter(
+        navigatorKey: root,
+        routes: [
+          StatefulShellRoute.indexedStack(
+            builder: (_, _, shell) => shell,
+            branches: [
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: AppRoutes.home,
+                    builder: (_, _) => const Text('首页'),
+                    routes: [
+                      GoRoute(
+                        parentNavigatorKey: root,
+                        path: 'detail',
+                        builder: (_, _) => const Text('快捷设置'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: AppRoutes.schoolBus,
+                    builder: (_, _) => const Text('校车'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      );
+      final user = _User();
+      final container = ProviderContainer(
+        overrides: [
+          userStoreProvider.overrideWith(() => user),
+          appRouterProvider.overrideWithValue(router),
+          actionsProvider.overrideWithValue({
+            for (final action in builtInActions) action.id: action,
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+      addTearDown(router.dispose);
+      container.read(userStoreProvider);
+      user.login('demo');
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      final executor = container.read(actionExecutorProvider);
+      for (final source in [
+        ActionSource.control,
+        ActionSource.external,
+        ActionSource.launcher,
+      ]) {
+        router.push<void>('/detail');
+        await tester.pumpAndSettle();
+        expect(find.text('快捷设置'), findsOneWidget);
+        final request = executor.run('bus', source);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.text('校车'), findsOneWidget);
+        expect(await executor.run('bus', source), ActionResult.active);
+        router.pop();
+        await tester.pumpAndSettle();
+        expect(await request, ActionResult.opened);
+        expect(find.text('首页'), findsOneWidget);
+      }
+    },
+  );
+
+  testWidgets(
     'should_keep_home_controls_when_android_entries_are_unavailable',
     (tester) async {
       SharedPreferences.setMockInitialValues({});
