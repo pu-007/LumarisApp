@@ -56,8 +56,9 @@ class TileEditNotifier extends Notifier<TileEditState> {
       _cancelInactivityTimer();
     });
     ref.listen(actionsProvider, (_, actions) {
-      if (!state.isLoading && !state.isEditMode)
+      if (!state.isLoading && !state.isEditMode) {
         unawaited(_applyDefaults(actions));
+      }
     });
     Future<void>.microtask(_loadConfiguration);
     return TileEditState(

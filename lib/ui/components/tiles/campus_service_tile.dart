@@ -11,6 +11,7 @@ class CampusServiceTile extends StatelessWidget {
     super.key,
     required this.title,
     required this.icon,
+    this.customIcon,
     required this.accentColor,
     required this.content,
     required this.onTap,
@@ -21,6 +22,7 @@ class CampusServiceTile extends StatelessWidget {
 
   final String title;
   final IconData icon;
+  final Widget? customIcon;
   final Color accentColor;
   final String content;
   final VoidCallback onTap;
@@ -170,6 +172,14 @@ class CampusServiceTile extends StatelessWidget {
       color: accentColor.withValues(alpha: 0.12),
       shape: BoxShape.circle,
     ),
-    child: Icon(icon, size: diameter * .6, color: accentColor),
+    child: customIcon == null
+        ? Icon(icon, size: diameter * .6, color: accentColor)
+        : Padding(
+            padding: EdgeInsets.all(diameter * .2),
+            child: IconTheme.merge(
+              data: IconThemeData(color: accentColor),
+              child: FittedBox(child: customIcon),
+            ),
+          ),
   );
 }

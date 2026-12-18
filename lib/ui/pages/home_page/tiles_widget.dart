@@ -149,6 +149,15 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
   Widget build(BuildContext context) {
     super.build(context); // Required for AutomaticKeepAliveClientMixin
     final edit = ref.watch(tileEditControllerProvider);
+    ref.listen(tileEditControllerProvider.select((state) => state.isEditMode), (
+      _,
+      editing,
+    ) {
+      if (!editing) {
+        _resizing = null;
+        _preview = null;
+      }
+    });
     final settings = ref.watch(actionSettingsProvider);
     final registry = {
       for (final action in ref.watch(actionsProvider).values)
@@ -415,14 +424,18 @@ class _ActionCard extends ConsumerWidget {
   final ActionSize size;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(actionSettingsProvider);
     if (size != ActionSize.small) {
+      final customIcon = settings.iconChoice(action) == null
+          ? null
+          : settings.iconWidget(action, size: 28);
       switch (action.id) {
         case 'payment':
-          return const PaymentTile();
+          return PaymentTile(customIcon: customIcon);
         case 'electricity':
-          return const ElectricityTile();
+          return ElectricityTile(customIcon: customIcon);
         case 'bus':
-          return const BusTile();
+          return BusTile(customIcon: customIcon);
       }
     }
     final text = context.l10n;
@@ -478,13 +491,11 @@ class _ActionCard extends ConsumerWidget {
             direction: size == ActionSize.row ? Axis.horizontal : Axis.vertical,
             mainAxisSize: MainAxisSize.min,
             children: [
-              ref
-                  .watch(actionSettingsProvider)
-                  .iconWidget(
-                    action,
-                    color: context.mc.colors.primary,
-                    size: size == ActionSize.small ? 27 : 30,
-                  ),
+              settings.iconWidget(
+                action,
+                color: context.mc.colors.primary,
+                size: size == ActionSize.small ? 27 : 30,
+              ),
               SizedBox(height: 5, width: size == ActionSize.row ? 8 : 0),
               SizedBox(
                 width: labelWidth,

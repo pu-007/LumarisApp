@@ -5,6 +5,8 @@ import 'package:ios_club_app/core/models/tile_configuration.dart';
 import 'package:ios_club_app/core/services/prefs_service.dart';
 import 'package:ios_club_app/features/actions/action_settings.dart';
 import 'package:ios_club_app/features/actions/app_action.dart';
+import 'package:ios_club_app/features/education/models/bus_model.dart';
+import 'package:ios_club_app/state/bus_tile_store.dart';
 import 'package:ios_club_app/ui/components/tiles/editable_tile_wrapper.dart';
 import 'package:ios_club_app/ui/components/tiles/campus_service_tile.dart';
 import 'package:ios_club_app/features/education/models/payment_model.dart';
@@ -27,7 +29,11 @@ List<Override> _overrides({TileConfigurationList? layout}) => [
   electricityWeeklyReaderProvider.overrideWithValue(() async => []),
   electricityTileVisibilityReaderProvider.overrideWithValue((_) async => true),
   studentIsLoginReaderProvider.overrideWithValue(() => true),
+  busFetcherProvider.overrideWithValue(
+    () async => BusModel(records: [], total: 0),
+  ),
   paymentStudentIdReaderProvider.overrideWithValue(() async => 'student-1'),
+  paymentPasswordReaderProvider.overrideWithValue(() async => null),
   paymentDataFetcherProvider.overrideWithValue(
     (_, _) async => const PaymentData([], 20),
   ),
@@ -107,6 +113,32 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     expect(tester.getSize(card), normal);
+  });
+
+  testWidgets('should_show_custom_icons_on_data_cards_and_restore_defaults', (
+    tester,
+  ) async {
+    final container = await showGrid(tester, {
+      'payment': ActionSize.square,
+      'bus': ActionSize.row,
+      'electricity': ActionSize.row,
+    });
+    final initial = container.read(actionSettingsProvider);
+    final settings = container.read(actionSettingsProvider.notifier);
+    await settings.save(
+      initial
+          .changed('icon:payment', '💰')
+          .changed('icon:bus', '🚍')
+          .changed('icon:electricity', '⚡'),
+    );
+    await tester.pump();
+    for (final icon in ['💰', '🚍', '⚡']) {
+      expect(find.text(icon), findsOneWidget);
+    }
+    await settings.save(initial);
+    await tester.pump();
+    expect(find.text('🚍'), findsNothing);
+    expect(find.byType(CampusServiceTile), findsNWidgets(3));
   });
 
   testWidgets('should_show_short_names_only_on_compact_cards_or_overflow', (

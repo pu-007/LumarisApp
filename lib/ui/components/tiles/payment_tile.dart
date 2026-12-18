@@ -10,7 +10,9 @@ import '../../../state/payment_store.dart';
 import 'campus_service_tile.dart';
 
 class PaymentTile extends ConsumerWidget {
-  const PaymentTile({super.key});
+  const PaymentTile({super.key, this.customIcon});
+
+  final Widget? customIcon;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -25,6 +27,7 @@ class PaymentTile extends ConsumerWidget {
     return CampusServiceTile(
       title: l10n.campusCardBalance,
       icon: CupertinoIcons.money_yen_circle_fill,
+      customIcon: customIcon,
       accentColor: isLow
           ? colors.danger
           : hasData
