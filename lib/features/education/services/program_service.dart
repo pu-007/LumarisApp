@@ -1,60 +1,59 @@
-import 'package:flutter/foundation.dart';
-import 'package:ios_club_app/core/utils/app_logger.dart';
-import 'package:ios_club_app/features/education/models/plan_course.dart';
-
-import 'auth_service.dart';
+import '../../../core/services/network_exception.dart';
 import '../apis/program_api.dart';
+import '../models/edu_api_codes.dart';
+import '../models/plan_course.dart';
+import 'auth_service.dart';
+import 'education_write_guard.dart';
 
 class ProgramService {
   static Future<List<PlanCourse>> getProgram({
     bool forceRefresh = false,
   }) async {
-    final cookieData = await AuthService.getUserData();
-    if (cookieData == null) {
-      return [];
+    if (await AuthService.getUserData() == null) {
+      throw AuthenticationException('请先登录教务系统');
     }
-
-    try {
-      final result = await ProgramApi.getProgram(
-        cookieData.studentId,
-        forceRefresh: forceRefresh,
-      );
-      if (kDebugMode) {
-        AppLogger.debug('找到了培养方案：${result.length}');
-      }
-      return result;
-    } catch (e, stackTrace) {
-      AppLogger.error('获取培养方案失败', error: e, stackTrace: stackTrace);
-    }
-
-    return [];
+    return ProgramApi.getProgram(null, forceRefresh: forceRefresh);
   }
 
   static Future<List<PlanCourseList>> getPrograms({
     bool forceRefresh = false,
   }) async {
-    final cookieData = await AuthService.getUserData();
-    if (cookieData == null) {
-      return [];
+    if (await AuthService.getUserData() == null) {
+      throw AuthenticationException('请先登录教务系统');
     }
-
+    final session = EducationWriteGuard.capture();
+    final groups = <String, List<PlanCourse>>{};
     try {
       final result = await ProgramApi.getProgramDic(
-        cookieData.studentId,
+        null,
         forceRefresh: forceRefresh,
       );
-      if (kDebugMode) {
-        AppLogger.debug('找到了培养方案：${result.length}');
+      for (final entry in result.entries) {
+        if (entry.value.isNotEmpty) groups[entry.key] = entry.value;
       }
-      return result.entries
-          .map<PlanCourseList>(
-            (entry) => PlanCourseList.fromMap(entry.key, entry.value),
-          )
-          .toList();
-    } catch (e, stackTrace) {
-      AppLogger.error('获取培养方案字典失败', error: e, stackTrace: stackTrace);
+    } on NetworkException catch (error) {
+      if (error.statusCode != 404 && error.apiCode != EduApiCodes.notFound) {
+        rethrow;
+      }
     }
-
-    return [];
+    if (!EducationWriteGuard.isCurrent(session)) {
+      throw AuthenticationException('登录状态已变更');
+    }
+    if (groups.isEmpty) {
+      final courses = await ProgramApi.getProgram(
+        null,
+        forceRefresh: forceRefresh,
+      );
+      if (!EducationWriteGuard.isCurrent(session)) {
+        throw AuthenticationException('登录状态已变更');
+      }
+      for (final course in courses) {
+        (groups[course.termStr.trim()] ??= []).add(course);
+      }
+    }
+    return [
+      for (final group in groups.entries)
+        PlanCourseList(term: group.key, courses: group.value),
+    ];
   }
 }

@@ -7,15 +7,15 @@ import '../services/edu_http_client_manager.dart';
 class ProgramApi {
   /// GET /v1/program → ApiResponseOfListOfPlanCourse
   static Future<List<PlanCourse>> getProgram(
-    String studentId, {
+    String? majorId, {
     String? name,
     bool forceRefresh = false,
   }) async {
     try {
       final rawResponse = await EduHttpClientManager.instance.get(
         '/Program',
-        queryParameters: {'id': studentId, 'name': name},
-        bypassCache: forceRefresh,
+        queryParameters: {'id': ?majorId, 'name': ?name},
+        bypassCache: forceRefresh || majorId == null,
       );
       final apiResponse = ApiResponse<List<PlanCourse>>.parsed(
         rawResponse,
@@ -32,14 +32,14 @@ class ProgramApi {
 
   /// GET /v1/program/GetDic → ApiResponseOfDictionaryOfstringAndListOfPlanCourse
   static Future<Map<String, List<PlanCourse>>> getProgramDic(
-    String studentId, {
+    String? majorId, {
     bool forceRefresh = false,
   }) async {
     try {
       final rawResponse = await EduHttpClientManager.instance.get(
         '/Program/GetDic',
-        queryParameters: {'id': studentId},
-        bypassCache: forceRefresh,
+        queryParameters: {'id': ?majorId},
+        bypassCache: forceRefresh || majorId == null,
       );
       final apiResponse = ApiResponse<Map<String, List<PlanCourse>>>.parsed(
         rawResponse,
