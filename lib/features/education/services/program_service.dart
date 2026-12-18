@@ -9,23 +9,25 @@ class ProgramService {
   static Future<List<PlanCourse>> getProgram({
     bool forceRefresh = false,
   }) async {
-    if (await AuthService.getUserData() == null) {
+    final user = await AuthService.getUserData();
+    if (user == null || user.studentId.isEmpty) {
       throw AuthenticationException('请先登录教务系统');
     }
-    return ProgramApi.getProgram(null, forceRefresh: forceRefresh);
+    return ProgramApi.getProgram(user.studentId, forceRefresh: forceRefresh);
   }
 
   static Future<List<PlanCourseList>> getPrograms({
     bool forceRefresh = false,
   }) async {
-    if (await AuthService.getUserData() == null) {
+    final user = await AuthService.getUserData();
+    if (user == null || user.studentId.isEmpty) {
       throw AuthenticationException('请先登录教务系统');
     }
     final session = EducationWriteGuard.capture();
     final groups = <String, List<PlanCourse>>{};
     try {
       final result = await ProgramApi.getProgramDic(
-        null,
+        user.studentId,
         forceRefresh: forceRefresh,
       );
       for (final entry in result.entries) {
@@ -41,7 +43,7 @@ class ProgramService {
     }
     if (groups.isEmpty) {
       final courses = await ProgramApi.getProgram(
-        null,
+        user.studentId,
         forceRefresh: forceRefresh,
       );
       if (!EducationWriteGuard.isCurrent(session)) {

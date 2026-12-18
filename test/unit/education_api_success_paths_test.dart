@@ -94,7 +94,7 @@ void main() {
             InterceptorsWrapper(
               onRequest: (options, handler) {
                 paths.add(options.path);
-                expect(options.queryParameters, isEmpty);
+                expect(options.queryParameters, {'id': 'demo'});
                 expect(options.extra[CacheInterceptor.bypassCacheKey], isTrue);
                 final data = options.path == '/Program/GetDic'
                     ? {'1': []}
@@ -113,7 +113,7 @@ void main() {
               },
             ),
           );
-          final programs = await ProgramService.getPrograms();
+          final programs = await ProgramService.getPrograms(forceRefresh: true);
           expect(paths, ['/Program/GetDic', '/Program']);
           expect(programs.first.term, '2025-2026-1');
           expect(programs.first.courses.map((course) => course.name), [
