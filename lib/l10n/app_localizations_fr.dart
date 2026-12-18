@@ -28,13 +28,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Pincez pour zoomer sur la page de réservation. Une nouvelle connexion peut être nécessaire. Touchez la boussole en haut à droite pour ouvrir le navigateur.';
 
   @override
-  String get hideFromRecents => 'Masquer dans les apps récentes';
-
-  @override
-  String get hideFromRecentsHint =>
-      'Évitez de fermer Lumaris par erreur. Rouvrez l’app depuis l’accueil. Android peut toujours arrêter l’activité en arrière-plan.';
-
-  @override
   String get helpShortcuts =>
       'Choisissez les cartes dans Réglages → Raccourcis. Sur l’accueil, touchez Modifier, maintenez une carte pour la déplacer ou faites glisser son coin inférieur droit pour la redimensionner.';
 
@@ -2321,6 +2314,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get mcpErrorProtocol =>
       'Format de réponse inattendu ; impossible d\'analyser le service MCP';
+
+  @override
+  String get hideFromRecents => 'Masquer dans les apps récentes';
+
+  @override
+  String get hideFromRecentsHint =>
+      'Évitez de fermer Lumaris par erreur. Rouvrez l’app depuis l’accueil. Android peut toujours arrêter l’activité en arrière-plan.';
 
   @override
   String get permissionManagement => 'Gestion des autorisations';

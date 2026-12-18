@@ -28,13 +28,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Меняйте масштаб страницы бронирования двумя пальцами. Может потребоваться повторный вход. Нажмите на компас вверху справа для перехода в браузер.';
 
   @override
-  String get hideFromRecents => 'Скрыть из недавних';
-
-  @override
-  String get hideFromRecentsHint =>
-      'Защищает от случайного смахивания. Открывайте с главного экрана. Android всё ещё может остановить работу в фоне.';
-
-  @override
   String get helpShortcuts =>
       'Выберите карточки в настройках быстрых действий. На главной нажмите «Изменить», удерживайте карточку для перемещения или потяните за правый нижний угол для изменения размера.';
 
@@ -2296,6 +2289,13 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get mcpErrorProtocol =>
       'Неверный формат ответа; не удалось разобрать службу MCP';
+
+  @override
+  String get hideFromRecents => 'Скрыть из недавних';
+
+  @override
+  String get hideFromRecentsHint =>
+      'Защищает от случайного смахивания. Открывайте с главного экрана. Android всё ещё может остановить работу в фоне.';
 
   @override
   String get permissionManagement => 'Управление разрешениями';

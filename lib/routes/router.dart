@@ -6,8 +6,8 @@ import 'package:ios_club_app/main_app.dart';
 import 'package:ios_club_app/state/developer_mode_store.dart';
 import 'package:ios_club_app/ui/pages/campus_map_page/campus_map_page.dart';
 
-import '../core/utils/platform_utils.dart';
 import '../features/actions/action_channel.dart';
+import '../core/utils/platform_utils.dart';
 import '../features/actions/app_action.dart';
 import '../ui/pages/under_maintenance_screen/under_maintenance_screen.dart';
 import '../ui/pages/agreement_page/agreement_page.dart';

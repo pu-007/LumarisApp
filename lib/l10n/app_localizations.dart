@@ -145,18 +145,6 @@ abstract class AppLocalizations {
   /// **'预约页支持双指缩放，首次使用可能需要重新登录。点右上角指南针可切换到浏览器。'**
   String get reservationBrowserHint;
 
-  /// 隐藏 Android 最近任务卡片
-  ///
-  /// In zh, this message translates to:
-  /// **'在最近任务中隐藏'**
-  String get hideFromRecents;
-
-  /// 隐藏最近任务卡片的作用和限制
-  ///
-  /// In zh, this message translates to:
-  /// **'隐藏光序卡片，避免误划。仍可从桌面打开，系统仍可能停止后台运行。'**
-  String get hideFromRecentsHint;
-
   /// 首页快捷功能使用说明
   ///
   /// In zh, this message translates to:
@@ -4301,6 +4289,18 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'响应格式异常，无法解析 MCP 服务'**
   String get mcpErrorProtocol;
+
+  /// 隐藏 Android 最近任务卡片
+  ///
+  /// In zh, this message translates to:
+  /// **'在最近任务中隐藏'**
+  String get hideFromRecents;
+
+  /// 隐藏最近任务卡片的作用和限制
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏光序卡片，避免误划。仍可从桌面打开，系统仍可能停止后台运行。'**
+  String get hideFromRecentsHint;
 
   ///
   ///

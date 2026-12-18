@@ -28,13 +28,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Mit zwei Fingern zoomen. Eventuell ist eine erneute Anmeldung erforderlich. Über den Kompass oben rechts zum Browser wechseln.';
 
   @override
-  String get hideFromRecents => 'In der App-Übersicht ausblenden';
-
-  @override
-  String get hideFromRecentsHint =>
-      'Verhindert versehentliches Wegwischen. Über den Startbildschirm erneut öffnen. Android kann die App im Hintergrund weiterhin beenden.';
-
-  @override
   String get helpShortcuts =>
       'Karten unter Einstellungen → Kurzbefehle wählen. Auf der Startseite auf Bearbeiten tippen, zum Verschieben gedrückt halten und zum Skalieren die rechte untere Ecke ziehen.';
 
@@ -2334,6 +2327,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get mcpErrorProtocol =>
       'Unerwartetes Antwortformat; MCP-Dienst konnte nicht verarbeitet werden';
+
+  @override
+  String get hideFromRecents => 'In der App-Übersicht ausblenden';
+
+  @override
+  String get hideFromRecentsHint =>
+      'Verhindert versehentliches Wegwischen. Über den Startbildschirm erneut öffnen. Android kann die App im Hintergrund weiterhin beenden.';
 
   @override
   String get permissionManagement => 'Berechtigungen';

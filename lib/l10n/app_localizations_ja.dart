@@ -28,13 +28,6 @@ class AppLocalizationsJa extends AppLocalizations {
       '予約ページはピンチで拡大できます。初回は再ログインが必要な場合があります。右上のコンパスでブラウザに切り替えます。';
 
   @override
-  String get hideFromRecents => '履歴から非表示にする';
-
-  @override
-  String get hideFromRecentsHint =>
-      '誤ってスワイプするのを防ぎます。ホーム画面から再度開けます。システムがバックグラウンド動作を停止する場合があります。';
-
-  @override
   String get helpShortcuts =>
       '設定 → ショートカットでカードを選びます。ホームの「編集」をタップし、長押しで並べ替え、右下をドラッグしてサイズを変更できます。';
 
@@ -2204,6 +2197,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mcpErrorProtocol => '応答形式が不正です。MCP サービスを解析できませんでした';
+
+  @override
+  String get hideFromRecents => '履歴から非表示にする';
+
+  @override
+  String get hideFromRecentsHint =>
+      '誤ってスワイプするのを防ぎます。ホーム画面から再度開けます。システムがバックグラウンド動作を停止する場合があります。';
 
   @override
   String get permissionManagement => '権限管理';

@@ -28,13 +28,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '예약 페이지에서 두 손가락으로 확대할 수 있습니다. 처음에는 다시 로그인해야 할 수 있습니다. 오른쪽 위 나침반을 눌러 브라우저로 전환하세요.';
 
   @override
-  String get hideFromRecents => '최근 앱에서 숨기기';
-
-  @override
-  String get hideFromRecentsHint =>
-      '실수로 앱을 닫지 않도록 숨깁니다. 홈 화면에서 다시 열 수 있으며 시스템이 백그라운드 실행을 중지할 수 있습니다.';
-
-  @override
   String get helpShortcuts =>
       '설정 → 바로가기에서 카드를 선택하세요. 홈에서 편집을 누르고 카드를 길게 눌러 정렬하거나 오른쪽 아래를 드래그해 크기를 조절하세요.';
 
@@ -2217,6 +2210,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get mcpErrorProtocol => '응답 형식이 올바르지 않아 MCP 서비스를 해석할 수 없습니다';
+
+  @override
+  String get hideFromRecents => '최근 앱에서 숨기기';
+
+  @override
+  String get hideFromRecentsHint =>
+      '실수로 앱을 닫지 않도록 숨깁니다. 홈 화면에서 다시 열 수 있으며 시스템이 백그라운드 실행을 중지할 수 있습니다.';
 
   @override
   String get permissionManagement => '권한 관리';

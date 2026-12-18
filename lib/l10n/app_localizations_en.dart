@@ -28,13 +28,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pinch to zoom on the booking page. You may need to sign in again. Tap the compass at the top right to switch to your browser.';
 
   @override
-  String get hideFromRecents => 'Hide from Recents';
-
-  @override
-  String get hideFromRecentsHint =>
-      'Avoid swiping Lumaris away. Reopen it from the home screen. Android may still stop background activity.';
-
-  @override
   String get helpShortcuts =>
       'Choose cards in Settings → Shortcuts. Tap Edit on Home, hold a card to reorder it or drag its bottom-right corner to resize.';
 
@@ -2287,6 +2280,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mcpErrorProtocol =>
       'Unexpected response format; could not parse the MCP service';
+
+  @override
+  String get hideFromRecents => 'Hide from Recents';
+
+  @override
+  String get hideFromRecentsHint =>
+      'Avoid swiping Lumaris away. Reopen it from the home screen. Android may still stop background activity.';
 
   @override
   String get permissionManagement => 'Permission Management';
