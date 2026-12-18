@@ -51,8 +51,9 @@ void main() {
 
   Future<ProviderContainer> showGrid(
     WidgetTester tester,
-    Map<String, ActionSize> sizes,
-  ) async {
+    Map<String, ActionSize> sizes, {
+    Locale locale = const Locale('zh'),
+  }) async {
     final tiles = <TileConfiguration>[];
     final container = ProviderContainer(
       overrides: _overrides(
@@ -83,7 +84,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
-          locale: const Locale('zh'),
+          locale: locale,
           localizationsDelegates: const [
             AppLocalizations.delegate,
             ...GlobalMaterialLocalizations.delegates,
@@ -139,6 +140,16 @@ void main() {
     await tester.pump();
     expect(find.text('🚍'), findsNothing);
     expect(find.byType(CampusServiceTile), findsNWidgets(3));
+  });
+
+  testWidgets('should_show_map_without_truncation_on_english_small_cards', (
+    tester,
+  ) async {
+    await showGrid(tester, {
+      'map': ActionSize.small,
+    }, locale: const Locale('en'));
+    expect(find.text('Map'), findsOneWidget);
+    expect(tester.widget<Text>(find.text('Map')).semanticsLabel, 'Campus Map');
   });
 
   testWidgets('should_show_short_names_only_on_compact_cards_or_overflow', (

@@ -117,6 +117,7 @@ final List<AppAction> builtInActions = [
     (text) => text.campusMap,
     CupertinoIcons.map,
     AppRoutes.campusMap,
+    shortTitle: (text) => text.map,
     weight: 60,
     feature: Feature.map,
   ),

@@ -445,7 +445,8 @@ class _ActionCard extends ConsumerWidget {
     const labelStyle = TextStyle(fontSize: 14, fontWeight: FontWeight.w500);
     if (shortTitle != null &&
         shortTitle.characters.length < title.characters.length) {
-      if (size == ActionSize.small || size == ActionSize.square) {
+      if ((size == ActionSize.small || size == ActionSize.square) &&
+          title.characters.length > 4) {
         title = shortTitle;
       } else {
         final painter = TextPainter(
