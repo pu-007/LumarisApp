@@ -2,32 +2,41 @@ import '../../../core/services/network_exception.dart';
 import '../apis/program_api.dart';
 import '../models/edu_api_codes.dart';
 import '../models/plan_course.dart';
-import 'auth_service.dart';
 import 'education_write_guard.dart';
 
 class ProgramService {
+  // 这里仅需要当前学号。实际认证和 401/403 续期交给 EduHttpClient，
+  // 避免本地刷新时间过期时，在读取有效方案或发出请求之前就失败。
+  static EducationSessionContext _session() {
+    final session = EducationWriteGuard.capture();
+    if (session.studentId.isEmpty || session.studentId == '/student/login') {
+      throw AuthenticationException('请先登录教务系统');
+    }
+    return session;
+  }
+
   static Future<List<PlanCourse>> getProgram({
     bool forceRefresh = false,
   }) async {
-    final user = await AuthService.getUserData();
-    if (user == null || user.studentId.isEmpty) {
-      throw AuthenticationException('请先登录教务系统');
+    final session = _session();
+    final courses = await ProgramApi.getProgram(
+      session.studentId,
+      forceRefresh: forceRefresh,
+    );
+    if (!EducationWriteGuard.isCurrent(session)) {
+      throw AuthenticationException('登录状态已变更');
     }
-    return ProgramApi.getProgram(user.studentId, forceRefresh: forceRefresh);
+    return courses;
   }
 
   static Future<List<PlanCourseList>> getPrograms({
     bool forceRefresh = false,
   }) async {
-    final user = await AuthService.getUserData();
-    if (user == null || user.studentId.isEmpty) {
-      throw AuthenticationException('请先登录教务系统');
-    }
-    final session = EducationWriteGuard.capture();
+    final session = _session();
     final groups = <String, List<PlanCourse>>{};
     try {
       final result = await ProgramApi.getProgramDic(
-        user.studentId,
+        session.studentId,
         forceRefresh: forceRefresh,
       );
       for (final entry in result.entries) {
@@ -42,10 +51,7 @@ class ProgramService {
       throw AuthenticationException('登录状态已变更');
     }
     if (groups.isEmpty) {
-      final courses = await ProgramApi.getProgram(
-        user.studentId,
-        forceRefresh: forceRefresh,
-      );
+      final courses = await getProgram(forceRefresh: forceRefresh);
       if (!EducationWriteGuard.isCurrent(session)) {
         throw AuthenticationException('登录状态已变更');
       }

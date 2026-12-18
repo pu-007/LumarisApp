@@ -87,6 +87,42 @@ void main() {
       });
 
       test(
+        'should_use_current_student_when_local_refresh_timestamp_expires',
+        () async {
+          await PrefsService.instance.setInt(PrefsKeys.LAST_FETCH_TIME, 0);
+          EduHttpClientManager.instance.dio.interceptors.add(
+            InterceptorsWrapper(
+              onRequest: (options, handler) {
+                expect(options.path, '/Program/GetDic');
+                expect(options.queryParameters, {'id': 'demo'});
+                handler.resolve(
+                  Response(
+                    requestOptions: options,
+                    statusCode: 200,
+                    data: {
+                      'code': 0,
+                      'data': {
+                        '1': [
+                          {'name': '高等数学'},
+                        ],
+                      },
+                    },
+                  ),
+                );
+              },
+            ),
+          );
+          final programs = await ProgramService.getPrograms();
+          expect(programs.single.courses.single.name, '高等数学');
+          await PrefsService.instance.remove(PrefsKeys.USER_DATA);
+          await expectLater(
+            ProgramService.getPrograms(),
+            throwsA(isA<AuthenticationException>()),
+          );
+        },
+      );
+
+      test(
         'should_group_flat_courses_when_semester_dictionary_is_empty',
         () async {
           final paths = <String>[];
