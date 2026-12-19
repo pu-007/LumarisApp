@@ -52,6 +52,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get actionIntentCopy => 'Android-Intent-Aktion kopieren';
 
   @override
+  String get actionIntentIdCopy => 'String-Extra kopieren (id)';
+
+  @override
   String get actionPinUnconfirmed =>
       'Verknüpfung nicht bestätigt. Falls keine Abfrage erscheint, erlaube Verknüpfungen in den App-Einstellungen und prüfe den Launcher.';
 
@@ -63,6 +66,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get actionAllow => 'Externe Apps zulassen';
+
+  @override
+  String get iosShortcutGuide =>
+      'Erlaube externen Zugriff auf die gewünschten Aktionen. Suche in Kurzbefehle, im Kontrollzentrum oder auf dem Sperrbildschirm nach 光序. Halte das Widget auf dem Home-Bildschirm gedrückt, um Aktionen zu wählen.';
 
   @override
   String get actionAll => 'Alle Aktionen';
@@ -2332,6 +2339,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get hideFromRecents => 'In der App-Übersicht ausblenden';
 
   @override
+  String get stopHidingFromRecents => 'Einblenden';
+
+  @override
+  String get hideFromRecentsFailed =>
+      'Lumaris konnte nicht ausgeblendet werden. Zum Wiederholen tippen.';
+
+  @override
   String get hideFromRecentsHint =>
       'Verhindert versehentliches Wegwischen. Über den Startbildschirm erneut öffnen. Android kann die App im Hintergrund weiterhin beenden.';
 
@@ -3085,13 +3099,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get emptyClassroomBuilding => 'Gebäude';
 
   @override
-  String get emptyClassroomAllBuildings => 'Alle Gebäude';
-
-  @override
   String get emptyClassroomDate => 'Datum';
-
-  @override
-  String get emptyClassroomSelectDate => 'Datum auswählen';
 
   @override
   String get emptyClassroomPeriod => 'Unterrichtsstunde';
@@ -3112,19 +3120,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get emptyClassroomPeriodAll => 'Ganzer Tag';
 
   @override
-  String get emptyClassroomRoomType => 'Raumtyp';
+  String get emptyClassroomMoreFilters => 'Weitere Filter';
 
   @override
-  String get emptyClassroomAllRoomTypes => 'Alle Typen';
+  String get emptyClassroomRoomType => 'Raumtyp';
 
   @override
   String get emptyClassroomMinSeats => 'Mindestkapazität';
 
   @override
-  String get emptyClassroomMinSeatsHint => 'Beliebig';
+  String get emptyClassroomAny => 'Beliebig';
 
   @override
-  String get emptyClassroomQuery => 'Freie Klassenzimmer suchen';
+  String get emptyClassroomQuery => 'Suchen';
 
   @override
   String get emptyClassroomQuerying => 'Suche…';
@@ -3136,28 +3144,16 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String emptyClassroomBuildingCount(String building, int count) {
-    return '$building · $count';
+    return '$building $count';
   }
 
   @override
   String emptyClassroomRoomSubtitle(int floor, String type, int seats) {
-    return '$floor. Etage · $type · $seats Plätze';
+    return '$floor. Etage $type $seats Plätze';
   }
 
   @override
   String get emptyClassroomNoResult => 'Keine passenden Klassenzimmer';
-
-  @override
-  String get emptyClassroomNoResultHint =>
-      'Versuchen Sie ein anderes Datum, Gebäude oder eine andere Stunde';
-
-  @override
-  String get emptyClassroomInitialHint =>
-      'Filter auswählen und dann „Freie Klassenzimmer suchen“ tippen';
-
-  @override
-  String get emptyClassroomInitialHintDescription =>
-      'Die Ergebnisse werden live aus dem Hochschulsystem geladen';
 
   @override
   String get emptyClassroomSelectPeriodFirst =>

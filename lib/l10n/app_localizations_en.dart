@@ -52,6 +52,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionIntentCopy => 'Copy Android Intent action';
 
   @override
+  String get actionIntentIdCopy => 'Copy string extra (id)';
+
+  @override
   String get actionPinUnconfirmed =>
       'Shortcut not confirmed. If no system prompt appeared, allow home screen shortcuts in app settings and check that your launcher supports them.';
 
@@ -63,6 +66,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionAllow => 'Allow external apps';
+
+  @override
+  String get iosShortcutGuide =>
+      'Allow external access for the actions you want, then search for 光序 in Shortcuts, Control Center or Lock Screen controls. Touch and hold a Home Screen widget to edit its actions.';
 
   @override
   String get actionAll => 'All actions';
@@ -2285,6 +2292,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hideFromRecents => 'Hide from Recents';
 
   @override
+  String get stopHidingFromRecents => 'Stop hiding';
+
+  @override
+  String get hideFromRecentsFailed =>
+      'Could not hide Lumaris from Recents. Tap to retry.';
+
+  @override
   String get hideFromRecentsHint =>
       'Avoid swiping Lumaris away. Reopen it from the home screen. Android may still stop background activity.';
 
@@ -3035,13 +3049,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyClassroomBuilding => 'Building';
 
   @override
-  String get emptyClassroomAllBuildings => 'All buildings';
-
-  @override
   String get emptyClassroomDate => 'Date';
-
-  @override
-  String get emptyClassroomSelectDate => 'Select date';
 
   @override
   String get emptyClassroomPeriod => 'Period';
@@ -3062,19 +3070,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyClassroomPeriodAll => 'All day';
 
   @override
-  String get emptyClassroomRoomType => 'Room type';
+  String get emptyClassroomMoreFilters => 'More filters';
 
   @override
-  String get emptyClassroomAllRoomTypes => 'All types';
+  String get emptyClassroomRoomType => 'Room type';
 
   @override
   String get emptyClassroomMinSeats => 'Min. capacity';
 
   @override
-  String get emptyClassroomMinSeatsHint => 'Any';
+  String get emptyClassroomAny => 'Any';
 
   @override
-  String get emptyClassroomQuery => 'Find empty classrooms';
+  String get emptyClassroomQuery => 'Search';
 
   @override
   String get emptyClassroomQuerying => 'Searching…';
@@ -3086,28 +3094,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String emptyClassroomBuildingCount(String building, int count) {
-    return '$building · $count';
+    return '$building $count';
   }
 
   @override
   String emptyClassroomRoomSubtitle(int floor, String type, int seats) {
-    return '${floor}F · $type · $seats seats';
+    return '${floor}F $type $seats seats';
   }
 
   @override
   String get emptyClassroomNoResult => 'No matching classrooms';
-
-  @override
-  String get emptyClassroomNoResultHint =>
-      'Try another date, building, or period';
-
-  @override
-  String get emptyClassroomInitialHint =>
-      'Choose filters, then tap “Find empty classrooms”';
-
-  @override
-  String get emptyClassroomInitialHintDescription =>
-      'Results are fetched live from the academic system';
 
   @override
   String get emptyClassroomSelectPeriodFirst => 'Select at least one period';

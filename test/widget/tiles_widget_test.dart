@@ -1,3 +1,6 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoContextMenuAction;
+import 'package:flutter/foundation.dart';
+import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -104,6 +107,125 @@ void main() {
     return container;
   }
 
+  testWidgets('should_render_empty_classroom_when_added_to_home_shortcuts', (
+    tester,
+  ) async {
+    final container = await showGrid(tester, {
+      'emptyClassroom': ActionSize.small,
+    });
+    expect(find.text('空教室查询'), findsOneWidget);
+    expect(find.byType(McContextMenu), findsOneWidget);
+    expect(
+      container
+          .read(tileEditControllerProvider.notifier)
+          .isTileVisible('emptyClassroom'),
+      isTrue,
+    );
+  });
+
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    testWidgets(
+      'should_show_context_actions_when_home_tile_is_held_on_${platform.name}',
+      (tester) async {
+        debugDefaultTargetPlatformOverride = platform;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        final container = await showGrid(tester, {'map': ActionSize.small});
+
+        final gesture = await tester.startGesture(
+          tester.getCenter(find.text('校园地图')),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        await gesture.up();
+        await tester.pumpAndSettle();
+
+        final actions = tester
+            .widgetList<CupertinoContextMenuAction>(
+              find.byType(CupertinoContextMenuAction),
+            )
+            .map((action) => (action.child as Text).data)
+            .toList();
+        expect(actions, contains('快捷功能'));
+        expect(actions.contains('添加到桌面'), platform == TargetPlatform.android);
+        expect(tester.takeException(), isNull);
+
+        await tester.tapAt(const Offset(5, 5));
+        await tester.pumpAndSettle();
+        expect(find.byType(CupertinoContextMenuAction), findsNothing);
+
+        container.read(tileEditControllerProvider.notifier).toggleEditMode();
+        await tester.pump();
+        expect(find.byType(McContextMenu), findsNothing);
+        expect(find.byType(LongPressDraggable<String>), findsOneWidget);
+        debugDefaultTargetPlatformOverride = null;
+      },
+    );
+  }
+
+  for (final cancel in [false, true]) {
+    testWidgets(
+      'should_pause_timeout_when_resizing_and_resume_after_${cancel ? "cancel" : "release"}',
+      (tester) async {
+        final container = await showGrid(tester, {'bus': ActionSize.row});
+        final controller = container.read(tileEditControllerProvider.notifier);
+        controller.toggleEditMode();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 350));
+        await tester.pump(const Duration(seconds: 29));
+        final gesture = await tester.startGesture(
+          tester.getCenter(find.byKey(const ValueKey('resize:bus'))),
+        );
+        await gesture.moveBy(const Offset(-94, 0));
+        await tester.pump(const Duration(seconds: 35));
+        expect(container.read(tileEditControllerProvider).isEditMode, isTrue);
+        if (cancel) {
+          await gesture.cancel();
+        } else {
+          await gesture.up();
+        }
+        await tester.pump();
+        final bus = builtInActions.firstWhere((action) => action.id == 'bus');
+        expect(
+          container.read(actionSettingsProvider).size(bus),
+          cancel ? ActionSize.row : ActionSize.small,
+        );
+        await tester.pump(const Duration(seconds: 29));
+        expect(container.read(tileEditControllerProvider).isEditMode, isTrue);
+        await tester.pump(const Duration(seconds: 2));
+        await tester.pump();
+        expect(container.read(tileEditControllerProvider).isEditMode, isFalse);
+      },
+    );
+  }
+
+  testWidgets('should_fit_data_card_when_width_is_narrow_during_resize', (
+    tester,
+  ) async {
+    for (final width in [60.0, 80.0, 100.0, 136.0]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: width,
+                height: 60,
+                child: CampusServiceTile(
+                  title: '余额',
+                  icon: Icons.credit_card,
+                  accentColor: Colors.blue,
+                  content: '20.00',
+                  onTap: () {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('should_keep_medium_card_height_when_entering_edit_mode', (
     tester,
   ) async {
@@ -204,6 +326,48 @@ void main() {
       );
     },
   );
+
+  for (final cancel in [false, true]) {
+    testWidgets(
+      'should_keep_bus_resize_when_payment_pointer_${cancel ? 'cancels' : 'lifts'}_first',
+      (tester) async {
+        final container = await showGrid(tester, {
+          'payment': ActionSize.square,
+          'bus': ActionSize.row,
+        });
+        await tester.tap(find.text('编辑'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 350));
+
+        Future<TestGesture> hold(String id) => tester.startGesture(
+          tester.getCenter(find.byKey(ValueKey('resize:$id'))),
+        );
+        ActionSize savedSize(String id) => container
+            .read(actionSettingsProvider)
+            .size(builtInActions.firstWhere((action) => action.id == id));
+
+        final payment = await hold('payment');
+        final bus = await hold('bus');
+        await bus.moveBy(const Offset(-94, 0));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+        if (cancel) {
+          await payment.moveBy(const Offset(-94, -94));
+          await payment.cancel();
+        } else {
+          await payment.up();
+        }
+        await tester.pump();
+        expect(savedSize('payment'), ActionSize.square);
+        expect(savedSize('bus'), ActionSize.row);
+
+        await bus.up();
+        await tester.pump();
+        expect(savedSize('payment'), ActionSize.square);
+        expect(savedSize('bus'), ActionSize.small);
+      },
+    );
+  }
 
   testWidgets('should_save_supported_size_when_dragging_a_tile_handle', (
     tester,

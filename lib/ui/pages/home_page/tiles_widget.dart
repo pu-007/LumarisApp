@@ -1,9 +1,4 @@
 import 'package:flutter/services.dart';
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show
-        CupertinoActionSheet,
-        CupertinoActionSheetAction,
-        showCupertinoModalPopup;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:luamris_ui/luamris_ui.dart';
@@ -15,6 +10,7 @@ import '../../../features/actions/action_settings.dart';
 import '../../../features/actions/app_action.dart';
 import '../../../routes/router.dart';
 import '../../../state/schedule_store.dart';
+import '../../../state/settings_store.dart';
 import '../../../state/tile_edit_notifier.dart';
 import '../../components/tiles/bus_tile.dart';
 import '../../components/tiles/editable_tile_wrapper.dart';
@@ -37,6 +33,7 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
   ActionSize? _preview;
 
   void _resize(AppAction action, Offset delta, double width) {
+    if (_resizing != null && _resizing != action.id) return;
     final initial = ref.read(actionSettingsProvider).size(action);
     final columns = _columns(width);
     final step = (width + _gap(width)) / columns;
@@ -46,22 +43,23 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
       delta / step,
       columns,
     );
-    if (_preview != null && target != _preview) HapticFeedback.selectionClick();
-    if (target == _preview && _resizing == action.id) return;
+    if (target == _preview) return;
+    if (_preview != null) HapticFeedback.selectionClick();
     setState(() {
       _resizing = action.id;
       _preview = target;
     });
   }
 
-  Future<void> _finishResize([AppAction? action]) async {
-    if (_resizing == null) return;
+  Future<void> _finishResize(AppAction action, {bool cancel = false}) async {
+    _tileEditController.endResize();
+    if (_resizing != action.id) return;
     final target = _preview;
     setState(() {
       _preview = null;
       _resizing = null;
     });
-    if (action == null || target == null) return;
+    if (cancel || target == null) return;
     final current = ref.read(actionSettingsProvider);
     if (target == current.size(action)) return;
     try {
@@ -72,43 +70,6 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
       if (mounted) {
         McFeedback.showMessage(context, message: context.l10n.saveFailedRetry);
       }
-    }
-  }
-
-  Future<void> _showActions(AppAction action) async {
-    final text = context.l10n;
-    final brightness = context.mc.colors.brightness;
-    final desktop = await showCupertinoModalPopup<bool>(
-      context: context,
-      builder: (popup) => MediaQuery(
-        data: MediaQuery.of(popup).copyWith(platformBrightness: brightness),
-        child: CupertinoActionSheet(
-          title: Text(action.title(text)),
-          actions: [
-            if (PlatformUtils.isAndroid)
-              CupertinoActionSheetAction(
-                onPressed: () => Navigator.pop(popup, true),
-                child: Text(text.addToDesktop),
-              ),
-            CupertinoActionSheetAction(
-              onPressed: () => Navigator.pop(popup, false),
-              child: Text(text.shortcuts),
-            ),
-          ],
-          cancelButton: CupertinoActionSheetAction(
-            onPressed: () => Navigator.pop(popup),
-            child: Text(text.cancel),
-          ),
-        ),
-      ),
-    );
-    if (!mounted || desktop == null) return;
-    if (desktop) {
-      await pinAction(context, action);
-    } else {
-      await AppRouter.push(
-        '${AppRoutes.actions}?section=detail&id=${action.id}',
-      );
     }
   }
 
@@ -158,6 +119,10 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
         _preview = null;
       }
     });
+    final enableHapticFeedback = ref.watch(
+      settingsStoreProvider.select((settings) => settings.enableHapticFeedback),
+    );
+    final text = context.l10n;
     final settings = ref.watch(actionSettingsProvider);
     final registry = {
       for (final action in ref.watch(actionsProvider).values)
@@ -289,6 +254,8 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
                                             tileId: action.tileId,
                                             index: index,
                                             action: action,
+                                            onResizeStart:
+                                                _tileEditController.beginResize,
                                             onResize: (delta) => _resize(
                                               action,
                                               delta,
@@ -296,7 +263,10 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
                                             ),
                                             onResizeEnd: () =>
                                                 _finishResize(action),
-                                            onResizeCancel: _finishResize,
+                                            onResizeCancel: () => _finishResize(
+                                              action,
+                                              cancel: true,
+                                            ),
                                             child: _ActionCard(
                                               action,
                                               sizes[index],
@@ -309,9 +279,24 @@ class _TilesWidgetState extends ConsumerState<TilesWidget>
                                   delay: Duration(
                                     milliseconds: 80 * index.clamp(0, 5),
                                   ),
-                                  child: GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onLongPress: () => _showActions(action),
+                                  child: McContextMenu(
+                                    enableHapticFeedback: enableHapticFeedback,
+                                    actions: [
+                                      if (PlatformUtils.isAndroid)
+                                        McContextMenuAction(
+                                          label: text.addToDesktop,
+                                          icon: Icons.add_to_home_screen,
+                                          onPressed: () =>
+                                              pinAction(context, action),
+                                        ),
+                                      McContextMenuAction(
+                                        label: text.shortcuts,
+                                        icon: Icons.tune,
+                                        onPressed: () => AppRouter.push(
+                                          '${AppRoutes.actions}?section=detail&id=${action.id}',
+                                        ),
+                                      ),
+                                    ],
                                     child: _ActionCard(action, sizes[index]),
                                   ),
                                 ),

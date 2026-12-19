@@ -55,6 +55,9 @@ class MainActivity : FlutterActivity() {
     }
 
     private val taskSettings by lazy { getSharedPreferences("task-settings", MODE_PRIVATE) }
+    private val recents = RecentsVisibility(::excludeFromRecents) {
+        Log.w(TAG, "Cannot update recent task visibility", it)
+    }
     private var taskChannel: MethodChannel? = null
 
     private fun excludeFromRecents(hidden: Boolean): Boolean {
@@ -74,10 +77,13 @@ class MainActivity : FlutterActivity() {
         taskChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "lumaris/recents").apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
-                    "hidden" -> result.success(taskSettings.getBoolean("hidden", false))
+                    "status" -> result.success(mapOf(
+                        "hidden" to recents.hidden,
+                        "restoreFailed" to recents.restoreFailed,
+                    ))
                     "setHidden" -> {
                         val hidden = call.arguments as Boolean
-                        val applied = runCatching { excludeFromRecents(hidden) }.getOrDefault(false)
+                        val applied = recents.setHidden(hidden)
                         if (applied) taskSettings.edit().putBoolean("hidden", hidden).apply()
                         result.success(applied)
                     }
@@ -89,10 +95,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (taskSettings.getBoolean("hidden", false)) {
-            runCatching { excludeFromRecents(true) }
-                .onFailure { Log.w(TAG, "Cannot restore recent task visibility", it) }
-        }
+        recents.restore(taskSettings.getBoolean("hidden", false))
         // 固定弹窗会把我们压到后台；回到前台后继续用实例数量判定真实结果。
         actions?.resume()
         PinOutcomeDetector.onHostResumed(this)

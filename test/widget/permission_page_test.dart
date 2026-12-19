@@ -64,7 +64,9 @@ void main() {
     const channel = MethodChannel('lumaris/recents');
     var hidden = false;
     messenger.setMockMethodCallHandler(channel, (call) async {
-      if (call.method == 'hidden') return hidden;
+      if (call.method == 'status') {
+        return {'hidden': hidden, 'restoreFailed': false};
+      }
       expect(call.method, 'setHidden');
       hidden = call.arguments as bool;
       return true;
@@ -82,6 +84,77 @@ void main() {
       expect(tester.widget<CupertinoSwitch>(toggle).value, expected);
       expect(find.text('0/4 granted'), findsOneWidget);
     }
+  });
+
+  testWidgets('should_offer_retry_when_hiding_fails_on_resume', (tester) async {
+    const channel = MethodChannel('lumaris/recents');
+    var failed = false;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'status') {
+        return {'hidden': !failed, 'restoreFailed': failed};
+      }
+      expect(call.method, 'setHidden');
+      expect(call.arguments, isTrue);
+      failed = false;
+      return true;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    await tester.pumpWidget(_buildApp(const PermissionPage()));
+    await tester.pumpAndSettle();
+    final toggle = find.byType(CupertinoSwitch);
+    expect(tester.widget<CupertinoSwitch>(toggle).value, isTrue);
+    failed = true;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(toggle, findsNothing);
+    expect(find.text('Stop hiding'), findsOneWidget);
+    final retry = find.text(
+      'Could not hide Lumaris from Recents. Tap to retry.',
+    );
+    await tester.ensureVisible(retry);
+    await tester.tap(retry);
+    await tester.pumpAndSettle();
+    expect(failed, isFalse);
+    expect(tester.widget<CupertinoSwitch>(toggle).value, isTrue);
+    expect(retry, findsNothing);
+  });
+
+  testWidgets('should_allow_disabling_without_retry_when_restore_fails', (
+    tester,
+  ) async {
+    const channel = MethodChannel('lumaris/recents');
+    final requests = <bool>[];
+    var preferred = true;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'status') {
+        return {'hidden': false, 'restoreFailed': preferred};
+      }
+      expect(call.method, 'setHidden');
+      preferred = call.arguments as bool;
+      requests.add(preferred);
+      return true;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    await tester.pumpWidget(_buildApp(const PermissionPage()));
+    await tester.pumpAndSettle();
+
+    final disable = find.text('Stop hiding');
+    await tester.ensureVisible(disable);
+    await tester.tap(disable);
+    await tester.pumpAndSettle();
+    expect(requests, [false]);
+    expect(disable, findsNothing);
+    expect(find.textContaining('Tap to retry'), findsNothing);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<CupertinoSwitch>(find.byType(CupertinoSwitch)).value,
+      isFalse,
+    );
+    expect(requests, [false]);
   });
 
   testWidgets('should_show_platform_hint_when_permissions_are_not_managed', (

@@ -25,7 +25,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get reservationBrowserHint =>
-      '予約ページはピンチで拡大できます。初回は再ログインが必要な場合があります。右上のコンパスでブラウザに切り替えます。';
+      '予約ページはピンチで拡大できます。再ログインが必要な場合があります。右上のコンパスでブラウザに切り替えます。';
 
   @override
   String get helpShortcuts =>
@@ -51,6 +51,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get actionIntentCopy => 'Android Intent アクションをコピー';
 
   @override
+  String get actionIntentIdCopy => '文字列 Extra（id）をコピー';
+
+  @override
   String get actionPinUnconfirmed =>
       '追加を確認できません。確認画面が表示されない場合は、アプリの設定でショートカットの作成を許可し、ホームアプリの対応状況をご確認ください。';
 
@@ -62,6 +65,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get actionAllow => '外部アプリからの呼び出しを許可';
+
+  @override
+  String get iosShortcutGuide =>
+      '外部からの呼び出しを許可し、使いたい機能を有効にしてから、ショートカット、コントロールセンター、ロック画面で「光序」を検索してください。ホーム画面のウィジェットを長押しして機能を選べます。';
 
   @override
   String get actionAll => 'すべての操作';
@@ -2202,6 +2209,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get hideFromRecents => '履歴から非表示にする';
 
   @override
+  String get stopHidingFromRecents => '表示する';
+
+  @override
+  String get hideFromRecentsFailed => '履歴から非表示にできませんでした。タップして再試行してください。';
+
+  @override
   String get hideFromRecentsHint =>
       '誤ってスワイプするのを防ぎます。ホーム画面から再度開けます。システムがバックグラウンド動作を停止する場合があります。';
 
@@ -2935,13 +2948,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get emptyClassroomBuilding => '建物';
 
   @override
-  String get emptyClassroomAllBuildings => 'すべての建物';
-
-  @override
   String get emptyClassroomDate => '日付';
-
-  @override
-  String get emptyClassroomSelectDate => '日付を選択';
 
   @override
   String get emptyClassroomPeriod => '時限';
@@ -2962,19 +2969,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get emptyClassroomPeriodAll => '全日';
 
   @override
-  String get emptyClassroomRoomType => '教室タイプ';
+  String get emptyClassroomMoreFilters => '詳細条件';
 
   @override
-  String get emptyClassroomAllRoomTypes => 'すべてのタイプ';
+  String get emptyClassroomRoomType => '教室タイプ';
 
   @override
   String get emptyClassroomMinSeats => '最低収容人数';
 
   @override
-  String get emptyClassroomMinSeatsHint => '指定なし';
+  String get emptyClassroomAny => '指定なし';
 
   @override
-  String get emptyClassroomQuery => '空き教室を検索';
+  String get emptyClassroomQuery => '検索';
 
   @override
   String get emptyClassroomQuerying => '検索中…';
@@ -2986,25 +2993,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String emptyClassroomBuildingCount(String building, int count) {
-    return '$building · $count 室';
+    return '$building $count 室';
   }
 
   @override
   String emptyClassroomRoomSubtitle(int floor, String type, int seats) {
-    return '$floor 階 · $type · $seats 席';
+    return '$floor 階 $type $seats 席';
   }
 
   @override
   String get emptyClassroomNoResult => '条件に合う教室がありません';
-
-  @override
-  String get emptyClassroomNoResultHint => '別の日付・建物・時限でお試しください';
-
-  @override
-  String get emptyClassroomInitialHint => '条件を選んで「空き教室を検索」をタップ';
-
-  @override
-  String get emptyClassroomInitialHintDescription => '結果は教務システムからリアルタイムで取得します';
 
   @override
   String get emptyClassroomSelectPeriodFirst => '少なくとも1つの時限を選択してください';

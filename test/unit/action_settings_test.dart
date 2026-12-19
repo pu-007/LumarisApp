@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -6,6 +9,8 @@ import 'package:ios_club_app/core/services/prefs_service.dart';
 import 'package:ios_club_app/features/actions/action_executor.dart';
 import 'package:ios_club_app/features/actions/action_settings.dart';
 import 'package:ios_club_app/features/actions/app_action.dart';
+import 'package:ios_club_app/features/basic/models/school.dart';
+import 'package:ios_club_app/routes/router.dart';
 import 'package:ios_club_app/features/actions/school_actions.dart';
 import 'package:ios_club_app/features/education/models/link_model.dart';
 import 'package:ios_club_app/l10n/app_localizations_zh.dart';
@@ -16,6 +21,37 @@ void main() {
   final actions = {for (final action in builtInActions) action.id: action};
   final payment = actions['payment']!;
   final qr = actions['payment.qrcode']!;
+
+  test('should_offer_empty_classroom_only_when_school_is_supported', () {
+    final action = actions['emptyClassroom']!;
+    final school = School.fallbackList.first;
+    final other = School(
+      code: 'OTHER',
+      name: 'Other school',
+      website: 'https://example.edu',
+      features: school.features,
+      enabled: true,
+      createdAt: school.createdAt,
+      updatedAt: school.updatedAt,
+    );
+
+    expect(action.title(AppLocalizationsZh()), '空教室查询');
+    expect(action.route, AppRoutes.emptyClassroom);
+    expect(action.login, isTrue);
+    expect(action.supported(school), isTrue);
+    expect(action.supported(other), isFalse);
+    expect(action.supported(null), isFalse);
+  });
+
+  test('should_offer_a_registered_action_when_copying_android_intents', () {
+    final manifest = File(
+      'android/app/src/main/AndroidManifest.xml',
+    ).readAsStringSync();
+    expect(
+      manifest,
+      contains('<action android:name="${AppAction.intentAction}"'),
+    );
+  });
 
   test('should_keep_full_campus_names_when_registering_short_titles', () {
     const names = {
@@ -150,6 +186,32 @@ void main() {
     ]) {
       expect(settings.inBrowser(tool(url)), isFalse, reason: url);
     }
+  });
+
+  test('should_offer_only_campus_seat_booking_in_app_when_on_ios', () {
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    AppAction tool(String school, String url) => schoolActions(school, [
+      CategoryModel(
+        key: 'library',
+        name: '图书馆',
+        icon: '',
+        index: 0,
+        links: [LinkModel(key: 'tool', name: '入口', url: url, index: 0)],
+      ),
+    ]).single;
+    const url = 'https://libspace.xauat.edu.cn/h5/';
+    final seat = tool('XAUAT', url);
+    final edu = tool('XAUAT', 'https://swjw.xauat.edu.cn/');
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    expect(supportsEmbeddedBrowser(seat), isTrue);
+    expect(settings.browser(seat, false).inBrowser(seat), isFalse);
+    expect(supportsEmbeddedBrowser(tool('OTHER', url)), isFalse);
+    expect(supportsEmbeddedBrowser(edu), isFalse);
+    expect(supportsEmbeddedBrowser(payment), isFalse);
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    expect(supportsEmbeddedBrowser(edu), isTrue);
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    expect(supportsEmbeddedBrowser(seat), isFalse);
   });
 
   test('should_isolate_browser_preferences_when_tool_targets_change', () {

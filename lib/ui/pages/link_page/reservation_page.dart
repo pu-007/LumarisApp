@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:luamris_ui/luamris_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,8 +7,12 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../../core/extensions/localization_extensions.dart';
+import '../../../core/utils/platform_utils.dart';
 import '../../../features/actions/app_action.dart';
 import '../../../features/actions/school_actions.dart';
+import '../../../features/education/services/auth_session_guard.dart';
+import '../../../features/education/services/education_write_guard.dart';
+import '../../../features/education/services/reservation_session.dart';
 import '../../components/page_app_bar.dart';
 
 class ReservationPage extends StatefulWidget {
@@ -20,17 +26,27 @@ class ReservationPage extends StatefulWidget {
 
 class _ReservationPageState extends State<ReservationPage> {
   late final WebViewController _controller;
+  late final EducationSessionContext _session;
   bool _failed = false;
 
   @override
   void initState() {
     super.initState();
+    _session = EducationWriteGuard.capture();
+    AuthSessionGuard.revision.addListener(_checkSession);
+    if (PlatformUtils.isIOS) {
+      _failed = !_canOpen;
+      return;
+    }
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..enableZoom(true)
       ..setNavigationDelegate(
         NavigationDelegate(
           onNavigationRequest: (request) {
+            if (!mounted || !EducationWriteGuard.isCurrent(_session)) {
+              return NavigationDecision.prevent;
+            }
             final uri = Uri.tryParse(request.url);
             if (uri == null ||
                 uri.scheme != 'https' ||
@@ -63,10 +79,36 @@ class _ReservationPageState extends State<ReservationPage> {
     _load();
   }
 
+  bool get _canOpen =>
+      _session.studentId.isNotEmpty &&
+      EducationWriteGuard.isCurrent(_session) &&
+      isSeatReservation(widget.action.target);
+
+  void _checkSession() {
+    if (!EducationWriteGuard.isCurrent(_session)) {
+      setState(() => _failed = true);
+    }
+  }
+
+  @override
+  void dispose() {
+    AuthSessionGuard.revision.removeListener(_checkSession);
+    super.dispose();
+  }
+
   Future<void> _load() async {
-    if (!isSeatReservation(widget.action.target)) return;
-    setState(() => _failed = false);
+    if (!_canOpen) return;
+    if (PlatformUtils.isIOS) {
+      setState(() => _failed = false);
+      return;
+    }
     try {
+      await ReservationSession.prepare(
+        _session,
+        () => ReservationSession.clearStorage(_controller),
+      );
+      if (!mounted || !EducationWriteGuard.isCurrent(_session)) return;
+      if (_failed) setState(() => _failed = false);
       await _controller.loadRequest(widget.action.target!);
     } catch (_) {
       if (mounted) setState(() => _failed = true);
@@ -77,7 +119,9 @@ class _ReservationPageState extends State<ReservationPage> {
     try {
       if (await launchUrl(
         widget.action.target!,
-        mode: LaunchMode.inAppBrowserView,
+        mode: PlatformUtils.isIOS
+            ? LaunchMode.externalApplication
+            : LaunchMode.inAppBrowserView,
       )) {
         return;
       }
@@ -111,7 +155,50 @@ class _ReservationPageState extends State<ReservationPage> {
                 ),
               ),
             )
+          : PlatformUtils.isIOS
+          ? _IosReservationView(
+              target: widget.action.target!,
+              onFailed: () => setState(() => _failed = true),
+            )
           : WebViewWidget(controller: _controller),
     ),
+  );
+}
+
+class _IosReservationView extends StatefulWidget {
+  const _IosReservationView({required this.target, required this.onFailed});
+
+  final Uri target;
+  final VoidCallback onFailed;
+
+  @override
+  State<_IosReservationView> createState() => _IosReservationViewState();
+}
+
+class _IosReservationViewState extends State<_IosReservationView> {
+  static int _nextId = 0;
+  static const _viewType = 'ios_club_app/reservation';
+  final String _id = (++_nextId).toString();
+  late final MethodChannel _channel = MethodChannel('$_viewType/$_id');
+
+  @override
+  void initState() {
+    super.initState();
+    _channel.setMethodCallHandler((call) async {
+      if (mounted && call.method == 'failed') widget.onFailed();
+    });
+  }
+
+  @override
+  void dispose() {
+    _channel.setMethodCallHandler(null);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => UiKitView(
+    viewType: _viewType,
+    creationParamsCodec: const StandardMessageCodec(),
+    creationParams: {'url': widget.target.toString(), 'id': _id},
   );
 }
